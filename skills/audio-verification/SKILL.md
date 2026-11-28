@@ -102,6 +102,11 @@ question:
 Use `--peak` for whole takes and `--rms` for short excerpts, where one hit would set the whole gain. Keep the
 original files, and say which copies had their gain changed.
 
+When the listener compares candidates with a reference, match them to the reference's integrated loudness
+(BS.1770), not to one of the candidates. Several rounds were matched to a control candidate by a band RMS, and every
+version ended up about 7 LU under the reference stem in one chorus and 3 LU in another. The listener heard the gap
+before any measure flagged it. Report each candidate's loudness against the reference in the package notes.
+
 When versions differ in sustain, don't level them bar by bar against the reference again. A version with less
 sustain then gets louder attacks, which hides the change being compared. Keep the per-bar gain curve of the control,
 move it by one global offset per version, and record that offset separately. On one layer, switching a piano

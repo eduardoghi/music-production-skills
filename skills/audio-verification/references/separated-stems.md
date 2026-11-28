@@ -111,3 +111,28 @@ same checks on the local separations, and keep the two sets apart in every file 
 - To get a known part for such a test, export each part alone from the same project with the others muted and add
   them offline. Subtracting an earlier render fails when the instrument isn't sample-identical between renders, as
   with round robin samples or modulated effects.
+- **Before using stems for width.** Check that their sum rebuilds the mix (point 3 above) before judging width with
+  them. In one song the stems of one separator didn't add up to the mix. What was left over (the mix minus every stem)
+  had a side 3.6 to 6.9 dB above the side of a wide pad stem, and anti-correlated with it (-0.43 to -0.64). So most
+  of that stem's side was separation artifact that the real mix cancels.
+  - Two measures on different signals then disagreed. Summing the stems without the vocals, the pad widened the image
+    (side over mid from -14.6 to -8.2 dB). In the mix, taking the pad stem out widened the image instead.
+  - Neither measured the pad's real width, and a stem sum without the vocals came out wider than the real mix (side
+    over mid +0.5 against -5.1 dB from 300 Hz to 4 kHz).
+  - Take the width target from the mix, and give a rebuilt layer the width of its own patch instead of a stem's
+    negative left-right correlation.
+- **Coherence between two stems doesn't prove two sources.** Mask-based separators hand each time-frequency bin to one
+  stem, so a pad split between two stems shows almost no waveform coherence between them. Use other separators as
+  judges instead.
+  - Fit the other separator's stem with each candidate source, one gain per third-octave band in 2 s blocks, alone and
+    together, and compare how much of its energy each fit explains.
+  - In one song, adding a wide harmonic layer to the guitar stem barely helped explain two other separators' guitar
+    stems (0.601 to 0.606 in one chorus). The layer alone explained about half of their piano and "other" stems in
+    another chorus, so they treated it as another instrument too.
+- **Vocal bleed becomes notes.** Every transcription of a guitar stem (sixteen of them) put in a line that the lead
+  vocal sang. Same contour, same timing, the same harmonics in the vocal stem's spectrogram, and a slide that matched
+  the voice's.
+  - A line that follows the vocal melody is suspect, but don't drop it on that alone, since an instrument can double
+    the voice.
+  - Before removing it, look for more evidence in the vocal stem's spectrogram at that moment, in the harmony around
+    it, and in whether other separators keep it in the instrument's stem.

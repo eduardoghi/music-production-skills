@@ -25,6 +25,12 @@ string each, needs that kind of voicing or a smaller range.
 - Observed in renders, by the pick transient above 3 kHz at the second note. A note starting 2 semitones above one
   still held rose about 1 dB (no pick, a hammer-on), the same pair without overlap rose 26 dB, and a pair 5 semitones
   apart rose 28 dB even when overlapping. Two semitones down while overlapping rose 17 dB, a partial pull-off.
+- Observed in REAPER 7.86 on Evolution Strawberry in Kontakt 8.14.1 (the library's version wasn't recorded), in the
+  polyphonic mode without channel-based strings. A transcribed chord part
+  played with every note on channel 1 had five overlapping pairs a tone or less apart in four bars. With the notes
+  spread over six channels (one per intended string), one held note came back clearly (F3, 27 dB louder 60 ms after
+  the other note entered), and the other pairs differed by under 1.2 dB. Spreading channels removes the risk, but in
+  that part it explained little of what sounded wrong, which came from the notes themselves.
 
 ## Velocity
 

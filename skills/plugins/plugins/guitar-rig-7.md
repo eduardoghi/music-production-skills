@@ -29,6 +29,10 @@ Observed with Guitar Rig 7.0.2 as a VST3 effect in REAPER 7.86.
   characters and genres, for example `RP://Amplifiers` then a tab and `AC Box XV`. Reading it finds presets by amp
   without opening the plugin. `So Near So Far` uses the AC Box XV, and `Basic Twang Reverb` the Twang Reverb.
 - After a preset loaded, `Metronome On/Off` read `On`. Turn it off before rendering.
+- The result row moves. In a window of 1455 by 845 pixels, one search put its result at y 466, and another at y 497
+  because a Curated section sat above it. A double click at the earlier position left the previous preset loaded.
+  Capture the list after typing, click the row the capture shows, and confirm the load by the `Program Change`
+  parameter, whose text can end with a space (`Jimi's Hot UniNine `), so compare it trimmed.
 - Two renders of the same chain on the same audio weren't identical, with a residual about 44 dB down.
 - The `Basic Twang Reverb` preset summed a doubled stereo input to nearly mono (left-right correlation 0.19 in, 0.87
   out). Make the width after Guitar Rig.

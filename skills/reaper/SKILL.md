@@ -96,6 +96,11 @@ type prefix, such as `VST3:Kontakt 8` or `JS:`. `format` is `wav16`, `wav24` or 
 - Rounding durations can leave a note ending one or two ticks after the same pitch starts again on its channel. It
   happened on 18 notes of one generated part and on 32 and 48 in raw transcriber output. End each note at the next
   start of the same pitch on the same channel, and make the script fail if an overlap is left.
+- A chord generator that lets each chord overlap the next for legato hits the same trap on the notes the two chords
+  share. In one pad part every chord ended 20 ms after the next began, the earlier note's note-off ended the new note
+  of the same pitch, and a bar that repeated the chord went silent. Join a shared note into one note across the change
+  when the part has no deliberate re-attack there, which a measure of the onset strength at the bar lines can tell.
+  When the part does re-attack, end the earlier note before the new one starts.
 - A keyswitch placed before the render start is lost, so the first note renders without its articulation. Start the
   render before the first keyswitch, or repeat the keyswitch inside the range.
 - When the song's first downbeat isn't at 0 (it was at 0.62 s in one project), REAPER's bar grid is offset from the
@@ -195,6 +200,11 @@ mps wav variation --reference orig_1.wav orig_2.wav orig_3.wav --candidate resto
   `fx.restore_fresh`, which deletes the old one only after the new one took the state), waits again and lists every
   parameter whose text differs from the record.
 - `variation` judges renders of the restored state against the variation between repeated renders of the original.
+- JS effects give no `vst_chunk`, so `fx.state_get` fails on them ("plugin gives no vst_chunk"). Their parameters are
+  their whole state, so record the parameter text instead (seen with `JS:utility/volume`).
+- Some states can be built without the plugin's interface, by editing the stored block. The `plugins` skill has the
+  verified cases (Omnisphere, Helix Stadium Native). Confirm each built state by reading it back and by a render,
+  since a plugin may accept a state it can't play.
 
 A matching hash only says the file didn't change, matching parameter text is a partial check (some plugins report it
 late or not at all), and only the render comparison shows the sound came back. How a state restores is a property of
@@ -236,7 +246,13 @@ mps render project.rpp --expect out.wav --samplerate 44100 --channels 2 --subtyp
 - A dialog in the render process, such as a missing plugin, ends it in seconds with the dialog's text, instead of
   waiting for the timeout. A plugin window left open when the project was saved reopens in the render process and
   counts as such a dialog, so close the windows (`fx.show` with `show` false) before saving a project for rendering. The progress window doesn't count, and the `fx_delay` prompt is answered with the
-  project's own delay.
+  project's own delay. Neither does the plugin folder check a REAPER process runs at start ("Scanning VST plugins..."),
+  which stayed up long enough to be seen when memory was short. Its window may stay up at most 300 s in a row before
+  the render is ended as hung.
+- Quitting an instance with `WM_COMMAND` 40004 while projects have unsaved changes opens a "REAPER Query" dialog
+  ("Save all projects before closing?"). Answer it, then read `reaper.ini`, since the instance writes every open tab
+  there (34 tabs after a day of scripted builds), and a REAPER started later with "open last project tabs" reopens
+  them all.
 - A render writes over its target without asking, and a project saved under a new name or copied into a variant keeps
   its source's render path. So before starting, `mps render` refuses a relative `RENDER_FILE`, a file the project
   renders to that `--expect` doesn't name, and media it can't find. `--overwrite` replaces only files whose render

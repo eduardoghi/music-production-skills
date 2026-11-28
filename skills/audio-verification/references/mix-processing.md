@@ -21,6 +21,14 @@ left out.
   rest of the mix, below), with the level of the part matched between versions.
 - Several renders of each version are needed when the chain has modulated effects (see Comparing versions in the
   skill).
+- Before reading a periodicity in a reference's envelope as an effect (a delay time, a tremolo rate), measure the same
+  thing on a dry performance of the same part. The autocorrelation of one guitar stem's 2 to 8 kHz envelope peaked
+  near a dotted eighth (0.63 s) in two separators and two choruses, which looked like a delay. A dry rebuild of the
+  part, with no delay at all, peaked at the same lag in one chorus (0.20 against the stem's 0.12), so at least part
+  of it came from the rhythm. A delay at that time stayed a hypothesis for the listener, not a measured setting.
+- A diffuse, darkened wet signal mixed low may not show in a measure built on the high band. Delays cut at 3.5 kHz
+  and 11 LU under the dry part left that envelope autocorrelation unchanged, so the measure couldn't confirm or rule
+  them out.
 
 ## Finding what covers a part
 

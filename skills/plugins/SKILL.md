@@ -18,7 +18,7 @@ Read only the file of the plugin in use:
 | Fruity Blood Overdrive (FL Studio) | `plugins/fruity-blood-overdrive.md` | Louder than it looks, lower Post gain to compensate |
 | Fruity Reeverb 2 (FL Studio) | `plugins/fruity-reeverb-2.md` | Match room size and decay |
 | Ample Guitar SC | `plugins/ample-guitar-sc.md` | Keyswitches are notes in the same piano roll |
-| Omnisphere 3 | `plugins/omnisphere.md` | Patches change the octave, and choosing one needs the interface |
+| Omnisphere 3 | `plugins/omnisphere.md` | Patches change the octave, and a factory patch can be written into the state without the interface |
 | ValhallaVintageVerb | `plugins/valhalla-vintageverb.md` | Starts at 100% mix, and its saved state restores exactly |
 | EZdrummer 3 | `plugins/ezdrummer-3.md` | Kits and pieces can be set in its state text, each piece code fits one position, and the shaken percussion plays late |
 | EZbass | `plugins/ezbass.md` | sounds an octave under the note written, keyswitch map, slides at a fixed speed, overlaps play legato, pitch bend of ±2 semitones, the model switches through its state, FL can load an old VST2 build |
@@ -26,6 +26,7 @@ Read only the file of the plugin in use:
 | Kontakt 8 | `plugins/kontakt.md` | Its state bytes change on every read, so compare states by render, and its menu rows move once an instrument is loaded |
 | EXHALE (Output) | `plugins/exhale.md` | Presets load as snapshots through Kontakt's Load dialog, and only its Notes presets sustain a pitch |
 | Guitar Rig 7 | `plugins/guitar-rig-7.md` | Exposes its components only after a preset loads, which takes a real double click |
+| Helix Stadium Native | `plugins/helix-stadium.md` | Its state stores the preset as CBOR with little-endian floats, and new values written the standard way play silent |
 | Archetype Cory Wong X | `plugins/archetype-cory-wong-x.md` | Its default amp and cabinet scoop the mids while the centroid looks right |
 | PRISM (Aurally Sound) | `plugins/prism.md` | Every window shows one shared ARA document, so pick the track first, and UI Automation reaches its selectors and Save MIDI without the mouse |
 | ReaSynth (REAPER) | `plugins/reasynth.md` | Every control reaches the host, and some units aren't what the text suggests |

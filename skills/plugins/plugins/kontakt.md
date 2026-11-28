@@ -87,6 +87,13 @@ Observed in REAPER 7.86, with Evolution Indie Rock loaded:
   handle, so find the window again after reopening it.
 - A state read after such a load and written into a new instance in another project (`fx.restore_fresh`) rendered the
   expected notes, judged by their pitch classes. Its bytes differed from the stored ones, as with any Kontakt state.
+- **Another load, on 8.14.1 Portable** (the header reads KONTAKT PORTABLE). The menu arrow next to the logo opened with
+  a real click after the pointer rested on it for about a second. The Load row then needed a real click too, and the
+  dialog took the `.nki` path (Evolution Rick 12 loaded without `DEMO`).
+  - The open menu is a separate popup window. A check that compares the window under the point with the plugin
+    window's root fails on it, so compare their process instead.
+  - `mps.windows.dialogs()` also lists the plugin's own floating window (class `#32770`), so pick the file dialog by
+    its title (`Load`).
 - A REAPER process that quit right after rendering with Kontakt loaded, even with no instrument in it, ended with
   code 0xC000000D, although the files were complete. Waiting 3 s before quitting avoided it, which `mps render` does.
   Other instruments and effects tested didn't cause it (`docs/render-standard.md`).
