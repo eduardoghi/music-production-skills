@@ -232,19 +232,81 @@ def last_project(path: Path) -> str | None:
     return None
 
 
-def restore_after_render(path: Path, before: str | None, temp_project: Path) -> dict:
-    """Put back REAPER's last project and drop the render's temporary project from the recent list.
+def project_tabs(path: Path) -> list[str]:
+    """The project tabs REAPER reopens at startup, `projecttab1` to `projecttab<projecttabs>` of the [reaper] section."""
+    lines = _ini_lines(path)
+    sec = _section(lines, "reaper")
+    values, count = {}, 0
+    for line in lines[sec[0] : sec[1]] if sec else []:
+        key, sep, value = line.partition("=")
+        k = key.strip().lower()
+        if sep and k == "projecttabs" and value.strip().isdigit():
+            count = int(value.strip())
+        elif sep and k.startswith("projecttab") and k[10:].isdigit():
+            values[int(k[10:])] = value.rstrip("\r\n")
+    return [values.get(n, "") for n in range(1, count + 1)]
+
+
+def restore_after_render(
+    path: Path, before: str | None, temp_project: Path, tabs_before: list[str] | None = None
+) -> dict:
+    """Put back REAPER's last project and open tabs, and drop the render's temporary project from what it reopens.
 
     Before quitting, the render script opens an empty temporary project and deletes it (mps_render.lua), and the render
-    process then records that file as `lastproject` and in [Recent]. With "open last project on startup", the next
-    REAPER started normally tried to open the deleted file and stopped at an error dialog. Only `lastproject` and the
-    recent entries naming a temporary file are touched, and the file is written only when one of them changed. Entries
-    left by earlier renders go too, since every one names a file that was deleted (TEMP_SUFFIX).
+    process then records that file as `lastproject`, as its only open tab (`projecttab1`, `projecttabs=1`) and in
+    [Recent], and once as `faultyproject`. With "open last project on startup" or "open last project tabs", the next
+    REAPER started normally tried to open the deleted file and stopped at an error dialog. That happened whenever the
+    render process was the last REAPER to write the file, as when the REAPER in use was ended by killing it, which
+    writes nothing. Only these keys are touched, the tabs and `faultyproject` only when they name a temporary file, and
+    the file is written only when something changed. Tabs come back from `tabs_before` (the list read before the
+    render) without temporary files, and entries left by earlier renders go too, since every one names a file that was
+    deleted (TEMP_SUFFIX).
     """
     lines = _ini_lines(path)
-    changed = {"lastproject_restored": False, "recent_removed": 0}
+    changed = {
+        "lastproject_restored": False,
+        "recent_removed": 0,
+        "tabs_restored": False,
+        "faultyproject_removed": False,
+    }
+    temp = str(temp_project).lower()
+
+    def is_temp(value: str) -> bool:
+        v = value.strip().lower()
+        return bool(v) and (v == temp or v.endswith(TEMP_SUFFIX))
+
     drop = set()
+    tabs_now = project_tabs(path)
     sec = _section(lines, "reaper")
+    if sec is not None and any(is_temp(v) for v in tabs_now):
+        keep = [v for v in (tabs_now if tabs_before is None else tabs_before) if v.strip() and not is_temp(v)]
+        count_at, seen = None, set()
+        for i in range(*sec):
+            key, sep, value = lines[i].partition("=")
+            k = key.strip().lower()
+            end = lines[i][len(lines[i].rstrip("\r\n")) :]
+            if sep and k == "projecttabs":
+                lines[i] = f"{key}={len(keep)}{end}"
+                count_at = i
+            elif sep and k.startswith("projecttab") and k[10:].isdigit():
+                n = int(k[10:])
+                seen.add(n)
+                if n <= len(keep):
+                    lines[i] = f"{key}={keep[n - 1]}{end}"
+                elif is_temp(value):
+                    lines[i] = f"{key}={end}"
+        missing = [n for n in range(1, len(keep) + 1) if n not in seen]
+        if missing and count_at is not None:
+            end = lines[count_at][len(lines[count_at].rstrip("\r\n")) :] or "\r\n"
+            lines[count_at + 1 : count_at + 1] = [f"projecttab{n}={keep[n - 1]}{end}" for n in missing]
+        changed["tabs_restored"] = True
+        sec = _section(lines, "reaper")
+    if sec is not None:
+        for i in range(*sec):
+            key, sep, value = lines[i].partition("=")
+            if sep and key.strip().lower() == "faultyproject" and is_temp(value):
+                drop.add(i)
+                changed["faultyproject_removed"] = True
     if sec is not None:
         for i in range(*sec):
             key, sep, value = lines[i].partition("=")
@@ -258,14 +320,12 @@ def restore_after_render(path: Path, before: str | None, temp_project: Path) -> 
                 break
     sec = _section(lines, "Recent")
     if sec is not None:
-        temp = str(temp_project).lower()
         others = []
         for i in range(*sec):
             key, sep, value = lines[i].partition("=")
             k = key.strip()
             if sep and k.lower().startswith("recent") and k[6:].isdigit():
-                entry = value.rstrip("\r\n").lower()
-                if entry == temp or entry.endswith(TEMP_SUFFIX):
+                if is_temp(value):
                     drop.add(i)
                     changed["recent_removed"] += 1
                 else:
@@ -274,7 +334,7 @@ def restore_after_render(path: Path, before: str | None, temp_project: Path) -> 
             # the entries are numbered from 1 with no gap, so the ones after a removed entry move up
             for n, (i, width, value) in enumerate(others, start=1):
                 lines[i] = f"recent{n:0{width}d}={value}"
-    if changed["lastproject_restored"] or changed["recent_removed"]:
+    if any(changed.values()):
         _ini_write(path, [x for i, x in enumerate(lines) if i not in drop])
     return changed
 
@@ -323,11 +383,12 @@ def render_project(
     }
     ini = reaper_ini()
     before = last_project(ini) if ini else None
+    tabs_before = project_tabs(ini) if ini else None
     try:
         result = _run(cmd, env, log, mode, timeout, fx_delay, windows)
     finally:
-        # the render process records its temporary project as REAPER's last project when it quits
-        restored = restore_after_render(ini, before, Path(str(log) + ".empty.rpp")) if ini else None
+        # the render process records its temporary project as REAPER's last project and open tab when it quits
+        restored = restore_after_render(ini, before, Path(str(log) + ".empty.rpp"), tabs_before) if ini else None
     result["reaper_ini"] = restored
     return result
 

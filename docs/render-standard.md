@@ -141,10 +141,14 @@ still reported as an abnormal exit. `--mode renderproject` keeps the old way for
   process was ended at that dialog after writing the file. The script now opens an empty project without the prompt
   before quitting, which drops the change in memory and leaves the file as it was.
 - A render process shares `reaper.ini` with the REAPER the user works in, and writes it when it quits. It recorded its
-  deleted empty project as `lastproject` and in the recent list, so the next REAPER started normally, with "open last
-  project on startup", stopped at an error dialog that couldn't open the file. `mps render` now reads `lastproject`
-  before starting the process and puts it back once the process has ended, however it ended, and drops recent entries
-  that name such a temporary project. The record's `reaper_ini` says what was put back.
+  deleted empty project as `lastproject`, as its only open tab (`projecttab1` with `projecttabs=1`), in the recent
+  list and once as `faultyproject`, so the next REAPER started normally, with "open last project on startup" or "open
+  last project tabs", stopped at an error dialog that couldn't open the file. The REAPER in use overwrites those keys
+  when it quits normally, so the dialog came back after that REAPER was ended by killing it, which writes nothing, and
+  the render process was the last to write. `mps render` now reads `lastproject` and the open tabs before starting the
+  process and, once the process has ended, however it ended, puts `lastproject` back, puts the tabs back when the
+  render left a temporary project among them (keeping none that is temporary), and drops the recent entries and the
+  `faultyproject` that name one. The record's `reaper_ini` says what was put back.
 
 ## Waiting for samples to load
 
