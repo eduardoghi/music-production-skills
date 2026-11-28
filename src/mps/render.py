@@ -171,9 +171,15 @@ def expected_seconds(settings: dict) -> float | None:
 
 
 # Dialogs a normal render shows, which must not count as failures. The render's progress window, the countdown
-# REAPER shows when a project asks to wait for FX to load samples before rendering (RENDER_DELAY), and the progress of
-# building peak files for audio items whose files are new (as a DI rendered just before re-amping it).
-PROGRESS_DIALOGS = ("Rendering to file", "Render Queue Delay", "Building Peaks")
+# REAPER shows when a project asks to wait for FX to load samples before rendering (RENDER_DELAY), the progress of
+# building peak files for audio items whose files are new (as a DI rendered just before re-amping it), and the check of
+# the plugin folders a REAPER process runs when it starts. That check usually ends before its window shows, but with
+# about 2.5 GB of memory free it stayed up long enough to be seen, and the render was ended before it began.
+PROGRESS_DIALOGS = ("Rendering to file", "Render Queue Delay", "Building Peaks", "Scanning VST plugins")
+# A plugin scan that never ends is still a hang, so its window may stay up at most this many seconds in a row before the
+# render is ended with its own error. The overall timeout applies as well.
+SCAN_DIALOG = "Scanning VST plugins"
+SCAN_LIMIT = 300.0
 
 
 def reaper_exe() -> Path:
@@ -393,23 +399,41 @@ def render_project(
     return result
 
 
-def _run(cmd: list[str], env: dict, log: Path, mode: str, timeout: float, fx_delay: float, windows) -> dict:
+def _run(
+    cmd: list[str],
+    env: dict,
+    log: Path,
+    mode: str,
+    timeout: float,
+    fx_delay: float,
+    windows,
+    scan_limit: float = SCAN_LIMIT,
+) -> dict:
     start = time.time()
     proc = subprocess.Popen(cmd, env=env)
     answered = False
+    scan_since = None
     base = {"mode": mode, "started": start, "pid": proc.pid}
     while proc.poll() is None:
-        if time.time() - start > timeout:
+        now = time.time()
+        if now - start > timeout:
             proc.kill()
             return {"ok": False, "error": f"render process still running after {timeout:.0f} s, killed", **base}
         found = []
+        scanning = False
         for d in windows.dialogs(pid=proc.pid):
             if d["title"].startswith("Render Queue Delay") and "OK" in d["buttons"]:
                 if not answered:
                     answered = _answer_delay(windows, d, fx_delay)
                 continue
+            if d["title"].startswith(SCAN_DIALOG):
+                scanning = True
             if not d["title"].startswith(PROGRESS_DIALOGS):
                 found.append(d)
+        scan_since = (scan_since or now) if scanning else None
+        if scan_since is not None and now - scan_since > scan_limit:
+            proc.kill()
+            return {"ok": False, "error": f"plugin scan window still open after {scan_limit:.0f} s, killed", **base}
         if found:
             d = found[0]
             proc.kill()

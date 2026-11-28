@@ -149,6 +149,11 @@ still reported as an abnormal exit. `--mode renderproject` keeps the old way for
   process and, once the process has ended, however it ended, puts `lastproject` back, puts the tabs back when the
   render left a temporary project among them (keeping none that is temporary), and drops the recent entries and the
   `faultyproject` that name one. The record's `reaper_ini` says what was put back.
+- Each REAPER process checks its plugin folders when it starts. The check usually ends before its window shows, but on
+  one machine with about 2.5 GB of memory free its window, "Scanning VST plugins...", stayed up long enough for the
+  dialog watch to end several renders before they began. No plugin file had changed, so it wasn't a real rescan.
+  `mps render` now counts that window as progress. A scan whose window stays up more than 300 s in a row
+  (`SCAN_LIMIT`) still ends the render, with its own error, and the overall timeout applies as well.
 
 ## Waiting for samples to load
 
