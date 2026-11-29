@@ -99,3 +99,12 @@ alone, so expect suggestions for a minority of notes.
   sustain, attack and harmonic content at once point to the articulation (palm muting, a shorter note) more than to
   the chain. That reading is a hypothesis until a render with the articulation confirms it. See "Tone apart from
   playing" in the skill for the order of the checks.
+  - A render with the library's full palm mute on every hit, same notes and chain, brought the fall from one hit to
+    the next from 4.6 to 16.5 dB (the reference stems gave 12.6 and 15.1), the centroid from 1.6 to 1.14 kHz, and the
+    correlation of each hit's pitch-class profile with the reference from 0.30 to 0.61. A half palm mute gave 6.3 dB
+    and 0.54.
+  - Shorter notes without the mute matched the fall as well (16.7 dB) but left the profile at 0.30 and the tone
+    brighter. So the dynamics alone don't tell a mute from a short note, while the pitch content did.
+  - That result supports a muted articulation in the reference without proving the technique the player used, and
+    the listener still decides. An earlier round on another library had the opposite result, with its palm mute
+    removing chord partials the reference kept, so measure each library's mute before assuming it.

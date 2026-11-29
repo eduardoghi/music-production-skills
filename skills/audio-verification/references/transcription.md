@@ -162,6 +162,18 @@ These come from one guitar part with heavy stereo processing, again as examples 
   each correction on its own. A version with several corrections backed by evidence followed the reference's dynamics
   better in two sections and still didn't beat the previous version on harmonic match in a third (by an outside
   analysis), so a set of corrections isn't better as a whole.
+- Judge versions of the playing against how much the measure moves between renders of one version. Through a chain
+  with a modulated reverb and a doubler, two renders of the same part differed in the per-eighth pitch-class
+  correlation with the stem by a median of 0.05 (90th percentile 0.22), and section medians by up to 0.08, more than
+  any difference between two versions. Rendered with the instrument alone, the spread fell to 0.03 (0.145), and each
+  correction could be read against it. Of 43, 8 improved their eighth beyond the spread, 5 worsened and were undone,
+  and 30 stayed inside it.
+  - A difference near that spread needs several renders of each version and a comparison of their medians. Two
+    renders, one per version, can't separate it from the variation, and a section median that moved by 0.08 between
+    two renders of the same version shows how far one pair can mislead.
+- In a per-string mode, keep the strings of the notes a version doesn't change, and give only new notes a string. A
+  first version that refingered whole passages moved unchanged notes to other strings, so its renders mixed tone with
+  the corrections.
 - Count tools as independent only across model families. The same model on stems from two separators, or two
   checkpoints of one model, make the same mistakes. Requiring two families beat both single tools and a stricter
   three-family rule, which kept precision high but lost half the notes.

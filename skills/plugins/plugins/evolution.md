@@ -94,8 +94,11 @@ Observed with no snapshot loaded:
 ## Controlling it
 
 - Kontakt reported every parameter's `value` as 0.0 while its `text` was right (`2 ST`, `50 %`). Read the text.
-- The SETUP list ignored posted wheel events and clicks on its scroll bar, and the bridge can't drag, so settings
-  below the first five rows can't be reached through the interface.
+- The SETUP list ignored posted wheel events and clicks on its scroll bar, and the FL bridge can't drag, so from FL
+  settings below the first five rows can't be reached through the interface. In REAPER on Strawberry 1.3.5, a drag
+  posted to the plugin window as mouse messages (button down, moves with the button held, button up, through
+  `PostMessage` to the window under the point) scrolled the list and moved its sliders, with no real input.
+  `mps.windows` has no helper for a posted drag, so it was written inline.
 - A library loads without a double click through KONTAKT menu > Load recent, which the bridge can click because
   Kontakt draws its menus inside the plugin window. Loading from the Libraries browser needs a double click.
 - The snapshot arrows in the instrument header did nothing with posted clicks, even with real mouse input before a
@@ -138,30 +141,55 @@ Observed in REAPER 7.86 on Indie Rock (engine 1.3.0):
 
 Observed in REAPER 7.86 on Strawberry 1.3.5, rendering the instrument alone with MIDI Guitar saved in its state:
 
-- **Reaching the setting.** The SETUP tab opened with a click posted to the plugin window. The list's scroll bar
-  again needed a real drag. The `Channel-Based Strings` row, right after `Dynamic Range`, opened its menu with a posted
-  click on its value and took the choice the same way. Its menu also offers `Custom`.
-- **One string per channel.** Measured 100 to 600 ms after the attack, the 4th harmonic of E4 went from +7.8 dB
-  relative to the fundamental on channel 1 to +0.4, −12.8 and −11.3 dB on channels 2 to 4. Four repeats on channel 1
-  stayed within 3.8 dB of each other, the spread of the round robin. With the mode off, the four channels sounded like
-  those repeats.
+- **Reaching the settings.** The SETUP tab opened with a click posted to the plugin window, and the menus (this row,
+  the PLAY page's mapping) opened and took a choice with posted clicks. Posted clicks and the wheel didn't move the
+  list's scroll bar or its sliders, but a drag posted as mouse messages did (see Controlling it). `Channel-Based
+  Strings` sits right after `Dynamic Range`, with `Starting Channel` (MIDI Channel 1) below it. Its menu offers
+  Disabled, MIDI Guitar, Bottom to Top, Top to Bottom and `Custom`.
+- **Channel to string.** With Starting Channel at MIDI Channel 1 and standard tuning, channels 1 to 6 played the strings
+  E4, B3, G3, D3, A2 and E2. On each channel the open string sounded (about −27 dBFS) and the note a semitone below it
+  was silent (−69 to −107 dBFS), except channel 6, which still played D#2. That exception was seen with the settings
+  tested (standard tuning, capo at 0, Starting Channel at MIDI Channel 1) and may differ with others, and notes further
+  below weren't tried. Frets 12, 20 and 22 sounded on every string, and fret 24 came out 31 to 39 dB quieter.
+- **Harmonics by string.** Measured 100 to 600 ms after the attack, the 4th harmonic of E4 went from +7.8 dB relative
+  to the fundamental on channel 1 to +0.4, −12.8 and −11.3 dB on channels 2 to 4. Four repeats on channel 1 stayed
+  within 3.8 dB of each other, the spread of the round robin. With the mode off, the four channels sounded like those
+  repeats.
 - **Impossible notes.** E2 on channel 1 rendered at −200 dBFS, silent, where the state without the mode played it at
   −27.8 dBFS. A note the channel's string can't reach is lost without any message.
-- **Overlaps.** Measured as on Indie Rock, by the rise above 3 kHz at the second note of a pair a tone apart. Picked
-  without overlap, it rose 23.4 dB. Overlapping on two channels, 18.3 dB, so both were picked. Overlapping on the same
-  channel, 11.5 dB, which is neither the hammer-on Indie Rock gave (1.1 dB) nor a clean pick. Test that case before
-  relying on it as legato.
-- **Sustain.** A note kept ringing when another string was played (5 dB lower 0.2 s later), and was cut when the next
-  note came on its own string (−31 dB).
+- **Legato on one string.** Pairs on channel 3 overlapping by 100 ms, measured by the rise above 3 kHz at the second
+  note. With a 20 ms gap the second note rose 26.5 dB (a pick). Overlapping a tone up it rose 11.3 dB (11.5 in an
+  earlier render), a semitone up 17.8 dB and a tone down 18.0 dB, and in all three the first note stopped (13 to 40 dB
+  down 0.1 s later). So a change of a tone or less on one string gives a softer attack than a pick, not the
+  near-silent hammer-on Indie Rock gave (1.1 dB). Four semitones up, beyond `Legato Range Up` (2 ST), the second note
+  was picked (28.9 dB) and the first kept sounding (−6 dB), so a pair beyond the legato range didn't end the first note
+  even on one channel. `Legato Volume` (50%), the legato ranges and `String Mode` (Polyphonic) were left as they were.
+- **Across strings.** Overlapping on two channels, the second note was picked (18.3 dB) and the first kept ringing
+  (5 dB lower 0.2 s later).
+- **Release.** A four-string chord released after 1.5 s fell 10, 20 and 30 dB in 20, 45 and 60 ms (300 Hz to 4 kHz).
+  Dead notes (MUTE) on the same strings at the release made the fall slower (30 dB in 85 ms) and added a thump 2.6 to
+  5.8 dB above the chord, so a stop at a given time is best written as the notes' end. `Release Volume` (100%) was
+  left as it was.
 - **Parts written on one channel.** With the mode on, a part with every note on channel 1 goes entirely to the highest
   string. Spread such a part over channels first, or render it with a state that has the mode off.
-- **Pickup.** The SETUP list starts with `GUITAR PICKUP` (`BRIDGE` in the state used). Posted clicks on its arrows and
-  on its value didn't change it. A real click wasn't tried.
+- **Pickup and pick noise.** `GUITAR PICKUP` is a three-position slider (BRIDGE, BRIDGE + NECK, NECK) that moved one
+  position per posted drag of about 240 pixels, and `Pick Noise Amount` (50%) moved the same way. In a clean chain with
+  its EQ flat, the middle and neck positions brought the spectral centroid of a fingerpicked passage from 560 to 477
+  and 485 Hz, but the band profile's distance from the reference didn't shrink (5.2, 5.2 and 7.5 dB).
+- **Attack.** On that passage every attack stood 4 dB higher above the sustain right after it than in the reference
+  (median 14 against 9.5 to 10 dB), and a four-string chord after a stop stood 9.6 dB higher. Lower velocity made it
+  worse (the sustain fell more than the attack), spreading the strings 12 or 30 ms apart lowered it about 1 dB, and
+  `Pick Noise Amount` at 0% didn't lower it. The SETUP list has no signal blend like Indie Rock's `Signal`.
+- **The SETUP list.** Below the pickup it has, in order, Multitracking, Pick Style, Pick Modeling, Pick Noise Amount,
+  Release Volume, the fretting settings, Prioritize Open Strings, Dynamic Morphing, the velocity settings, Dynamic
+  Range, Channel-Based Strings, Starting Channel, Capo Position, Alternate Tuning, the strum settings, Legato Volume,
+  String Mode, the legato and slide settings, Bend Mode and ranges (2 ST), Resonance, the vibrato settings (CC 1), the
+  key ranges (string selection C-2 to F-2, performance effects from C6), Mapping Octave and Sample Purging.
 
 Before rendering a part in a channel-based mode, check it with a script that fails instead of rendering when:
 - a note lies outside the range of its channel's string, from the open string to the highest fret the part allows
-  (the parts above used frets 0 to 17, and the library's own highest fret wasn't measured), with the tuning and capo
-  the instance is set to;
+  (frets up to 22 sounded on Strawberry 1.3.5, and 24 didn't), with the tuning and capo the instance is set to. Don't
+  count on the semitone below the lowest string that the tested setup played;
 - two notes overlap on one channel, unless that legato is intended, since the library will join them or cut the first;
 - a note meant to keep ringing is followed on its own channel by another note before its written end, which cuts it.
 
@@ -183,7 +211,22 @@ Observed on Indie Rock in REAPER 7.86.
   that way rendered with its centroid at 449 Hz against 647 Hz without the keyswitch, and much shorter notes.
 - The default pick style on the SETUP page is Economy Picking.
 - The rows differ by library. Strawberry 1.3.5 lists SUSTAIN (velocity 1 to 127), HALF PALM MUTE, FULL PALM MUTE, MUTE
-  and SQUEAL, the last four unmapped in the state that was read. Its palm mutes weren't rendered.
+  and SQUEAL, the last four unmapped in the state that was read.
+- On Strawberry 1.3.5 the menus took posted clicks. Choosing Keyswitch for FULL PALM MUTE, then HALF PALM MUTE, then
+  MUTE assigned C#1 (37), C1 (36) and B0 (35). With MIDI Guitar on, a keyswitch on channel 1 from 20 ms before to 50 ms
+  after the attack switched a chord on three other channels.
+
+On Strawberry 1.3.5, F2, F3 and C4 rendered alone with the bridge pickup gave the following over the first 1.5 s.
+
+| Articulation | Centroid | 20 dB fall | Share of the chord's harmonics |
+|---|---|---|---|
+| none | 608 Hz | not within 1.5 s | 0.85 |
+| HALF PALM MUTE | 524 Hz | 715 ms | 0.94 |
+| FULL PALM MUTE | 505 Hz | 200 ms | 0.89 |
+| MUTE | 271 Hz | 65 ms | 0.43 |
+
+The share is the energy within 3% of harmonics 1 to 6 of the chord's notes over the energy from 80 Hz to 5 kHz, 50 to
+400 ms after the attack. Strawberry's palm mutes kept the chord pitched, while MUTE is a dead note.
 
 Manual, from the Evolution Rock Standard user's guide (same engine). The pick styles below were confirmed on Indie
 Rock only as far as the default shown. Samples come in
