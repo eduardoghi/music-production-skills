@@ -180,6 +180,19 @@ PROGRESS_DIALOGS = ("Rendering to file", "Render Queue Delay", "Building Peaks",
 # render is ended with its own error. The overall timeout applies as well.
 SCAN_DIALOG = "Scanning VST plugins"
 SCAN_LIMIT = 300.0
+# The delay countdown ("Render will begin in:", with "Render now" and "Cancel") is titled "Render Queue Delay", but it
+# was once listed right after it was created, before its title was set, and the render was ended. Without a title it
+# is told apart by its own text and buttons together. An untitled dialog with anything else still ends the render.
+COUNTDOWN_LABEL = "Render will begin in"
+COUNTDOWN_BUTTONS = {"Render now", "Cancel"}
+
+
+def _untitled_countdown(d: dict) -> bool:
+    return (
+        not d["title"]
+        and any(str(label).startswith(COUNTDOWN_LABEL) for label in d["labels"])
+        and COUNTDOWN_BUTTONS <= set(d["buttons"])
+    )
 
 
 def reaper_exe() -> Path:
@@ -428,6 +441,8 @@ def _run(
                 continue
             if d["title"].startswith(SCAN_DIALOG):
                 scanning = True
+            if _untitled_countdown(d):
+                continue
             if not d["title"].startswith(PROGRESS_DIALOGS):
                 found.append(d)
         scan_since = (scan_since or now) if scanning else None

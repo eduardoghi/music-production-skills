@@ -248,7 +248,9 @@ mps render project.rpp --expect out.wav --samplerate 44100 --channels 2 --subtyp
   counts as such a dialog, so close the windows (`fx.show` with `show` false) before saving a project for rendering. The progress window doesn't count, and the `fx_delay` prompt is answered with the
   project's own delay. Neither does the plugin folder check a REAPER process runs at start ("Scanning VST plugins..."),
   which stayed up long enough to be seen when memory was short. Its window may stay up at most 300 s in a row before
-  the render is ended as hung.
+  the render is ended as hung. The delay countdown ("Render will begin in:") was once listed before its title was set,
+  so without a title it is recognized by that text together with its "Render now" and "Cancel" buttons. Any other
+  untitled dialog still ends the render.
 - Quitting an instance with `WM_COMMAND` 40004 while projects have unsaved changes opens a "REAPER Query" dialog
   ("Save all projects before closing?"). Answer it, then read `reaper.ini`, since the instance writes every open tab
   there (34 tabs after a day of scripted builds), and a REAPER started later with "open last project tabs" reopens

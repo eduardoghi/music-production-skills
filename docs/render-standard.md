@@ -166,6 +166,11 @@ initialize and load samples". `render.configure` sets both when `fx_delay` is ab
   process took about 1 s longer and the file had the expected length.
 - Rendering from a script, the same dialog instead asks for the delay with an empty field and OK. Left empty and
   confirmed, the process took about 28 s longer than with the field filled in. `mps render` fills in the project's own delay before confirming.
+- After that answer the countdown follows ("Render will begin in:", with "Render now" and "Cancel"), titled "Render
+  Queue Delay". Once, with a sustained Omnisphere patch rendering at 48 kHz, it was listed right after it was created,
+  with an empty title, and the render was ended as if by an error. `mps render` now also takes an untitled dialog as
+  the countdown when it has that text and both buttons (`COUNTDOWN_LABEL` and `COUNTDOWN_BUTTONS`), and only then. The
+  overall timeout still applies.
 - Without a delay, Ample Guitar SC and EZbass (VST3 and VST2) rendered pure silence, in both runs. With 5 s they
   sounded. Kontakt with Evolution rendered the same notes without a delay, but the rule applies to every non-Cockos
   instrument, since a sampler that loads late could also drop only the first notes, which no silence check catches.
