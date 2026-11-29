@@ -22,14 +22,17 @@ Read only the file of the plugin in use:
 | ValhallaVintageVerb | `plugins/valhalla-vintageverb.md` | Starts at 100% mix, and its saved state restores exactly |
 | EZdrummer 3 | `plugins/ezdrummer-3.md` | Kits and pieces can be set in its state text, each piece code fits one position, and the shaken percussion plays late |
 | EZbass | `plugins/ezbass.md` | sounds an octave under the note written, keyswitch map, slides at a fixed speed, overlaps play legato, pitch bend of ±2 semitones, the model switches through its state, FL can load an old VST2 build |
-| Evolution (Orange Tree) | `plugins/evolution.md` | Overlapping notes a tone apart become legato, unless each string gets its own MIDI channel |
+| Evolution (Orange Tree) | `plugins/evolution.md` | Behaviors differ by library. On Indie Rock, overlapping notes a tone apart on one MIDI channel become legato. Strawberry 1.3.5 with strings per channel muted notes their string can't reach, and its same-string overlaps weren't clearly legato |
 | Kontakt 8 | `plugins/kontakt.md` | Its state bytes change on every read, so compare states by render, and its menu rows move once an instrument is loaded |
 | EXHALE (Output) | `plugins/exhale.md` | Presets load as snapshots through Kontakt's Load dialog, and only its Notes presets sustain a pitch |
 | Guitar Rig 7 | `plugins/guitar-rig-7.md` | Exposes its components only after a preset loads, which takes a real double click |
 | Helix Stadium Native | `plugins/helix-stadium.md` | Its state stores the preset as CBOR with little-endian floats, and new values written the standard way play silent |
 | Archetype Cory Wong X | `plugins/archetype-cory-wong-x.md` | Its default amp and cabinet scoop the mids while the centroid looks right |
+| Archetype Tim Henson X | `plugins/archetype-tim-henson-x.md` | Its state is XML behind a 16-byte header, and only same-length edits were tested |
 | PRISM (Aurally Sound) | `plugins/prism.md` | Every window shows one shared ARA document, so pick the track first, and UI Automation reaches its selectors and Save MIDI without the mouse |
 | ReaSynth (REAPER) | `plugins/reasynth.md` | Every control reaches the host, and some units aren't what the text suggests |
+| ReaEQ (REAPER) | `plugins/reaeq.md` | The band type lives only in the state, whose layout and type codes are measured |
+| JS effects (REAPER) | `plugins/reaper-js.md` | `utility/volume` starts at +6 dB and clips at 0 dBFS, and its range is ±150 dB |
 | Melodyne 5 Studio | `plugins/melodyne.md` | The standalone's menus take `WM_COMMAND`, and its MIDI export puts the tempo map in a second file |
 | SpectraLayers (Steinberg) | `plugins/spectralayers.md` | Unmix Components gave three layers whose sum is the stem, though the manual describes two |
 | FabFilter Pro-L 2 | `plugins/pro-l-2.md` | Output Level lowers the whole signal as well as capping it, and a −1 dBTP master overshot as MP3 |

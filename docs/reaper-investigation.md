@@ -94,3 +94,8 @@ couldn't show sound equivalence more closely than that. With the render itself t
 building through the API, a template saves little per variant, needs the API anyway to capture each state, and turns
 a damaged block into a crash. Projects stay built through the API. A template is worth measuring again for a batch
 large enough that building time matters, with the modulation off.
+
+Editing a saved project's text later earned its place for another reason, memory (Tested). An instance short of
+memory can't open a heavy project and also have a render process load it, so a checkpoint was written as text from
+the previous one and validated by its render alone. How that was done and checked is in `skills/reaper/SKILL.md`
+(Editing a saved project as text).

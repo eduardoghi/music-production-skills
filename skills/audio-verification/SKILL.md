@@ -19,12 +19,12 @@ Read only the file that matches the problem. Each one is self-contained.
   [references/transcription.md](references/transcription.md).
 - **Separated stems are the target, or a residual stem needs explaining.** See
   [references/separated-stems.md](references/separated-stems.md).
-- **Re-attacks may be missing, or the string that played a note matters.** See
-  [references/reattacks-and-strings.md](references/reattacks-and-strings.md).
+- **Re-attacks may be missing, the string that played a note matters, or a stop, a muted passage or a last chord's
+  decay needs explaining.** See [references/reattacks-and-strings.md](references/reattacks-and-strings.md).
 - **A recorded part's dynamics go onto a virtual instrument.** See
   [references/velocities.md](references/velocities.md).
-- **A passage between sections sounds broken, or a piece is about to be exported.** See
-  [references/transitions.md](references/transitions.md).
+- **A passage between sections sounds broken, one layer hands over to another, or a piece is about to be exported.**
+  See [references/transitions.md](references/transitions.md).
 - **A recorded vocal take has to be placed against a guide, identified, checked for pitch, tuned or cleaned of
   plosives.** See [references/vocal-takes.md](references/vocal-takes.md).
 - **A processor's effect has to be judged, or a part is covered by others in a mix.** See
@@ -266,6 +266,26 @@ What one guitar showed, as things to check rather than rules:
   difference (2.7 Hz resolution) between the spectra of the mono sum and the dry version from 100 Hz to 5 kHz, after
   removing the broad trend. Of the spatial chains compared on one guitar, a doubler left left and right nearly
   uncorrelated, lost about as much level in mono as the reference stem, and gave the strongest comb.
+- Place the instrument's family before choosing a patch. Play the same MIDI on one patch per family and measure, as on
+  the reference, the attack at the chord change (spectral flux at the barline against mid-bar), the slope of the
+  sustain and how much of the previous chord still sounds 0.5 s after the change. One keyboard layer barely marked its
+  changes (2 dB), held flat (−0.5 dB/s) and kept the previous chord at −3.9 dB. Electric pianos and a synth keyboard
+  marked the change by 24 to 34 dB and fell 3 to 11 dB/s. Of the soft-attack patches that matched the attack and the
+  sustain, an organ with swell cut the previous chord to −21 dB and a string machine to −13 dB, and the string machine
+  became the approved layer.
+- When sustain, attacks and harmonic content all differ from the reference at once, check the articulation before
+  compensating with an amp, EQ, compressor or ambience. A palm-muted or shortened note changes all three, and chain
+  settings that chase one of them can move the others the wrong way ("Stops, mutes and the last chord" in
+  [references/reattacks-and-strings.md](references/reattacks-and-strings.md)).
+
+A matching spectrum doesn't confirm the playing. In one ending, played through the same clean chain, the version
+whose centroid sat closest to the reference (462 against about 480 Hz) didn't stop where the reference stopped, and
+the version that reproduced the stop sat at 542 Hz. Judge each question with its own measures and report them side by
+side, without folding them into one score:
+- playing, by the notes, attacks, stops and re-attacks against the reference's own times;
+- tone, by the band profile and centroid;
+- dynamics, by the crest factor, the fall between attacks and the level per bar;
+- space, by the side against the mid, the left-right correlation and the tail after stops.
 
 ## Limits
 

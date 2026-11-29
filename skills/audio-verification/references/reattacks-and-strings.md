@@ -1,7 +1,8 @@
 # Re-attacks, sustained notes and strings
 
-Read this when a transcription may be missing re-attacks of notes already sounding, or when the guitar string that
-played a note matters. The numbers come from one guitar part and its renders, as examples, not thresholds.
+Read this when a transcription may be missing re-attacks of notes already sounding, when the guitar string that
+played a note matters, or when a stop, a muted passage or the decay of a last chord has to be explained. The numbers
+come from guitar parts and their renders, as examples, not thresholds.
 
 A transcription that gives almost every note the same length, from one attack to the next, may be cutting sustained
 notes at each attack and missing re-attacks of notes already sounding. In one guitar part, 35 of 110 transcribed notes
@@ -78,3 +79,23 @@ render with known strings, notes whose second-best distance was at least twice t
 and 19 of 21 after synthetic high cut, saturation and reverb, while all notes together were right for 71 to 75%. A
 real recording can hold processing or layered takes that this test doesn't cover, and in a dense part few notes start
 alone, so expect suggestions for a minority of notes.
+
+## Stops, mutes and the last chord
+
+- **A pause inside a phrase.** Measure how far the level falls, how fast, and where the floor sits relative to the
+  chord before it. In one ending, a chord fell 30 dB within about 0.1 s, and until the next chord the level reached
+  48 and 62 dB under it at its lowest and 39 and 50 dB on average, in two separators. A reverb tail would decay
+  gradually instead. A deep floor reached that fast supports a stop by the hands, but it doesn't say which technique.
+  Of three versions of the part, only the one whose notes stopped there reproduced it (29 dB on average), and in the
+  other two the notes went on through it (−2.4 and −2.5 dB).
+  A reverb on the rebuild can fill such a pause, so measure it with the chain that will be delivered.
+- **The decay of a last chord.** Before shaping the instrument's release, measure the whole mix over the same span. In
+  one song the mix sat 4, 13 and 29 dB under the last chord's level 2.5, 1.25 and 0.25 s before it was cut, and the
+  guitar followed the same shape. That is a fade of the song and a cut, which belong to the mix.
+  To compare versions of the part there, apply that curve to all of them alike.
+- **A part that looks muted.** On one bridge, the original guitar's spectral centroid was about a third of the rebuild's
+  (392 to 526 Hz against 1.45 to 1.61 kHz), and between chopped hits it fell 16 to 20 dB where the rebuild fell 4 to
+  8 dB. Less ambience barely changed the fall between hits, and less amp gain made the tone brighter. Differences in
+  sustain, attack and harmonic content at once point to the articulation (palm muting, a shorter note) more than to
+  the chain. That reading is a hypothesis until a render with the articulation confirms it. See "Tone apart from
+  playing" in the skill for the order of the checks.

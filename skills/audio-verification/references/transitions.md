@@ -29,3 +29,17 @@ Report each finding with the channel, bar and beat, the events involved and why 
 anything from the audit alone. A silence, a new bow stroke or a sudden contrast can be what the composer wanted, so
 each finding is a question for the person who wrote it. Controls that a project draws as automation clips aren't in
 the notes, so say when they couldn't be checked.
+
+## A handoff between rebuilt layers
+
+When one rebuilt layer hands over to another at a section boundary, measure the audio of both against the same sum of
+reference stems, in a window around the barline:
+- the step, the level after the boundary against the level before it;
+- the dip, the lowest level near the barline against its neighbours, which shows a gap;
+- the tail of the outgoing layer against the incoming one, which shows how much they overlap.
+
+In one song, verse to chorus, the rebuild stepped up 14.1 and 17.8 dB where the reference stepped 18.9 and 16.0 dB,
+dipped 1.3 and 2.2 dB where the reference dipped 1.4 and 3.3 dB, and the outgoing tail sat 22 and 26 dB under the
+incoming layer, fading 20 dB in half a second. That read as no gap and no excess overlap. Where a layer stops into
+silence, the rebuild went fully silent while the reference stems never did, since they carry leakage from other
+parts, so compare those exits with that in mind.

@@ -183,6 +183,41 @@ Once parts are approved, a checkpoint project keeps them safe and editable at on
 - Bake the level into the approved render, so its track stays at 0 dB with no automation, and put the level on the
   source's fader. To confirm an envelope applies once, render the approved parts together, subtract the other parts'
   files and compare what remains with the approved file. It matched at −176 dBFS in one checkpoint.
+- **Fades at item edges.** The audio items in these projects carried REAPER's default fades of 10 ms at both ends
+  (`FADEIN 1 0.01 ...` and `FADEOUT 1 0.01 ...` in each item), and their MIDI items had none (`FADEIN 1 0 ...`). Read
+  those lines before comparing a render with the offline sum of its files. Where an item has a fade, leave out a
+  window around that edge, including item ends inside the range (50 ms worked). One checkpoint read −53.7 dB against
+  its sum, with a worst sample at −11.5 dBFS, and −152 dB without those windows. Where no fade is known, compare the
+  whole range, since a trimmed window can hide a real difference at an edge.
+
+## Editing a saved project as text
+
+Projects are built through the API (see Known limits). The exception is a project the instance can't hold twice. A
+project opened in the instance and then rendered in a separate process loads every instrument twice, so with about
+3 GB of memory free one checkpoint carrying seven sampler instances was written as text from the previous checkpoint
+and only rendered.
+- Start from a copy of a saved project and change only the lines meant to change. Diff the result against its source
+  and record the lines that changed. In that checkpoint they were the render path and three mute lines, besides the
+  tracks added.
+- Keep every existing GUID. Objects added or copied need new ones, at least the track's `<TRACK {...}` line and its
+  `TRACKID`, and each item's `IGUID` and `GUID`. A copy that keeps its source's GUIDs leaves two objects with one
+  identity, which commands that name tracks and items by GUID can't tell apart.
+- Nested objects carry identifiers of their own when present, such as `FXID` on each effect of a chain and `EGUID` on
+  envelopes, both found in these projects. The tracks copied here had no effects or envelopes, so how REAPER treats a
+  repeated `FXID` or `EGUID` wasn't tested. Giving them new values too is the cautious choice, also untested, and
+  copying a track without them avoids the question.
+- `MUTESOLO` holds the mute in its first field (1 is muted). `ISBUS` holds the folder state, with `1 1` opening a
+  folder, `2 -1` closing one level after that track and `0 0` for a plain track.
+- MIDI sits in each item's `<SOURCE MIDI` block, where `HASDATA 1 960 QN` gives the ticks per quarter note. Each event
+  is a line `E <ticks since the previous event> <status> <data1> <data2>`, with the tick count in decimal and the
+  three message bytes in two-digit hex. In `E 480 90 3c 64`, 480 ticks after the previous event, a note-on on channel
+  1 plays note 60 at velocity 100. The block ended with an all-notes-off (`E <ticks> b0 7b 00`) at the item's end.
+  Before writing new notes, regenerate the block's existing events with the same writer and compare them line by
+  line. One writer reproduced 2,175 events exactly, with note-offs placed before note-ons at the same tick.
+- Variants change `RENDER_FILE` and `RENDER_RANGE`, with the traps in `docs/render-standard.md` (Variants and
+  overwrites).
+- Confirm the result with a render, against the offline sum of the parts the project should play (see Fades at item
+  edges above) and with the list of tracks that really play.
 
 ## Plugin state
 
@@ -200,11 +235,14 @@ mps wav variation --reference orig_1.wav orig_2.wav orig_3.wav --candidate resto
   `fx.restore_fresh`, which deletes the old one only after the new one took the state), waits again and lists every
   parameter whose text differs from the record.
 - `variation` judges renders of the restored state against the variation between repeated renders of the original.
-- JS effects give no `vst_chunk`, so `fx.state_get` fails on them ("plugin gives no vst_chunk"). Their parameters are
-  their whole state, so record the parameter text instead (seen with `JS:utility/volume`).
+- JS effects give no `vst_chunk`, so `fx.state_get` fails on them ("plugin gives no vst_chunk"), as seen with
+  `JS:utility/volume` and `JS:loser/StereoField`. Those two have no `@serialize` section, so their parameters are
+  their whole state, and recording the parameter text keeps it. A JS effect with `@serialize` can store more than its
+  sliders, which that text doesn't capture. Read the text after every set too, since a value computed for the wrong
+  range can be far off (`plugins/reaper-js.md`).
 - Some states can be built without the plugin's interface, by editing the stored block. The `plugins` skill has the
-  verified cases (Omnisphere, Helix Stadium Native). Confirm each built state by reading it back and by a render,
-  since a plugin may accept a state it can't play.
+  verified cases (Omnisphere, Helix Stadium Native, Archetype Tim Henson X, ReaEQ). Confirm each built state by
+  reading it back and by a render, since a plugin may accept a state it can't play.
 
 A matching hash only says the file didn't change, matching parameter text is a partial check (some plugins report it
 late or not at all), and only the render comparison shows the sound came back. How a state restores is a property of
@@ -255,6 +293,12 @@ mps render project.rpp --expect out.wav --samplerate 44100 --channels 2 --subtyp
   ("Save all projects before closing?"). Answer it, then read `reaper.ini`, since the instance writes every open tab
   there (34 tabs after a day of scripted builds), and a REAPER started later with "open last project tabs" reopens
   them all.
+- **Before changing tabs or restarting your instance.** Copy `reaper.ini` first, then save every tab with changes. A
+  script that stops midway can leave its tab changed. Save that tab under a new name, so the file it came from stays as
+  last saved and the partial state is kept, then close it. Trim the tab list (`projecttabs` and `projecttab<n>` in the
+  `[reaper]` section) only on a copy you keep, with that REAPER closed. One instance listed 16 tabs before a restart,
+  each reloading its instruments. After the restart the bridge answers under a new instance id (`mps reaper
+  instances`), so update `MPS_REAPER_INSTANCE` and any note that records it.
 - A render writes over its target without asking, and a project saved under a new name or copied into a variant keeps
   its source's render path. So before starting, `mps render` refuses a relative `RENDER_FILE`, a file the project
   renders to that `--expect` doesn't name, and media it can't find. `--overwrite` replaces only files whose render
@@ -301,8 +345,9 @@ Deferred scripts kept running while a plugin or REAPER showed a modal dialog, so
   the `plugins` skill) and keep the state.
 - The scripting API has no ARA access, so Melodyne and SpectraLayers are tools for a person working in REAPER, and
   their results come back as exported files.
-- Projects are built through the API. Writing `.rpp` text from a template was measured and not adopted
-  (`docs/reaper-investigation.md`). Reading a saved project, as `mps render` does for its record, is fine.
+- Projects are built through the API. Writing `.rpp` text from a template was measured and not adopted as the default
+  (`docs/reaper-investigation.md`). Editing a saved project's text is the exception for memory (see Editing a saved
+  project as text). Reading a saved project, as `mps render` does for its record, is fine.
 - **Sidechain routing.** `send.add` picks the source channels but not the destination's. Every send arrives on the
   destination's channels 1 and 2, so the bridge can't feed a compressor's sidechain input on 3 and 4. A destination
   channel argument is a future improvement for the bridge.

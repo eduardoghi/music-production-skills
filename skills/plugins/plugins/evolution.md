@@ -1,8 +1,10 @@
 # Evolution guitars (Orange Tree Samples)
 
-The Evolution libraries share one engine. "Manual" means the Evolution Engine user guide, version 1.3.5, in our own
-words. "Observed" means Evolution Indie Rock (engine shown as 1.3.0) in Kontakt 8.14.1 Portable, FL Studio 26.1.7,
-unless it says REAPER 7.86.
+The Evolution libraries share one engine, but a behavior seen in one library or version isn't assumed for another.
+"Manual" means the Evolution Engine user guide, version 1.3.5, in our own words. "Observed" means Evolution Indie Rock
+(engine shown as 1.3.0) in Kontakt 8.14.1 Portable, FL Studio 26.1.7, unless it says REAPER 7.86. Observations on
+Evolution Strawberry name it, with the version its panel showed where it was read (1.3.5, in Kontakt 8.14.1 and
+REAPER 7.86).
 
 ## Overlapping notes
 
@@ -25,12 +27,14 @@ string each, needs that kind of voicing or a smaller range.
 - Observed in renders, by the pick transient above 3 kHz at the second note. A note starting 2 semitones above one
   still held rose about 1 dB (no pick, a hammer-on), the same pair without overlap rose 26 dB, and a pair 5 semitones
   apart rose 28 dB even when overlapping. Two semitones down while overlapping rose 17 dB, a partial pull-off.
-- Observed in REAPER 7.86 on Evolution Strawberry in Kontakt 8.14.1 (the library's version wasn't recorded), in the
-  polyphonic mode without channel-based strings. A transcribed chord part
-  played with every note on channel 1 had five overlapping pairs a tone or less apart in four bars. With the notes
-  spread over six channels (one per intended string), one held note came back clearly (F3, 27 dB louder 60 ms after
-  the other note entered), and the other pairs differed by under 1.2 dB. Spreading channels removes the risk, but in
-  that part it explained little of what sounded wrong, which came from the notes themselves.
+- Observed in REAPER 7.86 on Evolution Strawberry in Kontakt 8.14.1 (the library's version wasn't recorded then, and
+  the same installation later showed 1.3.5), in the polyphonic mode without channel-based strings. A transcribed
+  chord part played with every note on channel 1 had five overlapping pairs a tone or less apart in four bars. With
+  the notes spread over six channels (one per intended string), one held note came back clearly (F3, 27 dB louder
+  60 ms after the other note entered), and the other pairs differed by under 1.2 dB. In that mode the library joined
+  legato only within a channel, so spreading the channels kept those pairs apart. It explained little of what sounded
+  wrong in that part, which came from the notes themselves. With channel-based strings on, the same spreading also
+  moves notes to other strings and can make them silent (Strings by MIDI channel), so check it again in that mode.
 
 ## Velocity
 
@@ -107,7 +111,7 @@ Observed with no snapshot loaded:
 
 ## Strings by MIDI channel
 
-Observed in REAPER 7.86:
+Observed in REAPER 7.86 on Indie Rock (engine 1.3.0):
 
 - `Channel-Based Strings` sits deep in the SETUP list and isn't a host parameter. Dragging the list's scroll bar with
   the real mouse reached it, and the wheel didn't scroll it. Its menu offers Disabled, MIDI Guitar, Bottom to Top and
@@ -115,8 +119,8 @@ Observed in REAPER 7.86:
 - With MIDI Guitar, E4 on channels 1 to 4 sounded on four strings. Its harmonics fell from -9.6 dB to -20.4, -29.7 and
   -27.9 dB relative to the fundamental, as from the open high string to fretted notes on thicker strings, while four
   repeats on channel 1 stayed within 3.4 dB of each other. So channel 1 is the highest string.
-- E2 on channel 1, below what the highest string can play, still sounded, so the engine doesn't reject an impossible
-  string. The note writer has to choose playable strings.
+- E2 on channel 1, below what the highest string can play, still sounded, so that engine didn't reject an impossible
+  string. Strawberry 1.3.5 muted the same note (below). Either way the note writer has to choose playable strings.
 - Two overlapping notes a tone apart on the same channel played as a hammer-on (the pick band above 3 kHz rose 1.1 dB
   at the second note). On two channels the same pair was picked (23.3 dB), like the pair without overlap (25.8 dB).
   Legato stays within a string.
@@ -131,6 +135,35 @@ Observed in REAPER 7.86:
 - With all notes on channel 1, the engine played that riff mostly in low position, on the B string at frets 0 to 6
   (estimated from the harmonic profile of 21 notes, see `references/reattacks-and-strings.md` in the
   `audio-verification` skill).
+
+Observed in REAPER 7.86 on Strawberry 1.3.5, rendering the instrument alone with MIDI Guitar saved in its state:
+
+- **Reaching the setting.** The SETUP tab opened with a click posted to the plugin window. The list's scroll bar
+  again needed a real drag. The `Channel-Based Strings` row, right after `Dynamic Range`, opened its menu with a posted
+  click on its value and took the choice the same way. Its menu also offers `Custom`.
+- **One string per channel.** Measured 100 to 600 ms after the attack, the 4th harmonic of E4 went from +7.8 dB
+  relative to the fundamental on channel 1 to +0.4, −12.8 and −11.3 dB on channels 2 to 4. Four repeats on channel 1
+  stayed within 3.8 dB of each other, the spread of the round robin. With the mode off, the four channels sounded like
+  those repeats.
+- **Impossible notes.** E2 on channel 1 rendered at −200 dBFS, silent, where the state without the mode played it at
+  −27.8 dBFS. A note the channel's string can't reach is lost without any message.
+- **Overlaps.** Measured as on Indie Rock, by the rise above 3 kHz at the second note of a pair a tone apart. Picked
+  without overlap, it rose 23.4 dB. Overlapping on two channels, 18.3 dB, so both were picked. Overlapping on the same
+  channel, 11.5 dB, which is neither the hammer-on Indie Rock gave (1.1 dB) nor a clean pick. Test that case before
+  relying on it as legato.
+- **Sustain.** A note kept ringing when another string was played (5 dB lower 0.2 s later), and was cut when the next
+  note came on its own string (−31 dB).
+- **Parts written on one channel.** With the mode on, a part with every note on channel 1 goes entirely to the highest
+  string. Spread such a part over channels first, or render it with a state that has the mode off.
+- **Pickup.** The SETUP list starts with `GUITAR PICKUP` (`BRIDGE` in the state used). Posted clicks on its arrows and
+  on its value didn't change it. A real click wasn't tried.
+
+Before rendering a part in a channel-based mode, check it with a script that fails instead of rendering when:
+- a note lies outside the range of its channel's string, from the open string to the highest fret the part allows
+  (the parts above used frets 0 to 17, and the library's own highest fret wasn't measured), with the tuning and capo
+  the instance is set to;
+- two notes overlap on one channel, unless that legato is intended, since the library will join them or cut the first;
+- a note meant to keep ringing is followed on its own channel by another note before its written end, which cuts it.
 
 ## Articulations
 
@@ -149,6 +182,8 @@ Observed on Indie Rock in REAPER 7.86.
 - Keyswitches held only around each note-on (from 20 ms before to 50 ms after) were enough. A part of 57 notes played
   that way rendered with its centroid at 449 Hz against 647 Hz without the keyswitch, and much shorter notes.
 - The default pick style on the SETUP page is Economy Picking.
+- The rows differ by library. Strawberry 1.3.5 lists SUSTAIN (velocity 1 to 127), HALF PALM MUTE, FULL PALM MUTE, MUTE
+  and SQUEAL, the last four unmapped in the state that was read. Its palm mutes weren't rendered.
 
 Manual, from the Evolution Rock Standard user's guide (same engine). The pick styles below were confirmed on Indie
 Rock only as far as the default shown. Samples come in

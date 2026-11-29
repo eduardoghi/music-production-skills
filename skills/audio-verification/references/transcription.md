@@ -155,6 +155,13 @@ These come from one guitar part with heavy stereo processing, again as examples 
   semitone profile per beat with the stem settled the voicings. It can't settle articulation (a held note against
   one struck again), because a sine with a long release hid a 30 ms gap. Test that on the instrument that will play
   the part.
+- A consensus of many transcriptions is for triage, not a verdict. Sixteen transcriptions compared per eighth note
+  flagged notes as extra, missing or not struck again, and one flag marked a real G3 in a final C chord as extra. The
+  spectrogram showed it as a played note, neither a harmonic of C3 nor the voice, which had left that pitch. Check
+  each flag in the spectrogram of more than one stem (the guitar, the voice and the bass at that moment) and decide
+  each correction on its own. A version with several corrections backed by evidence followed the reference's dynamics
+  better in two sections and still didn't beat the previous version on harmonic match in a third (by an outside
+  analysis), so a set of corrections isn't better as a whole.
 - Count tools as independent only across model families. The same model on stems from two separators, or two
   checkpoints of one model, make the same mistakes. Requiring two families beat both single tools and a stricter
   three-family rule, which kept precision high but lost half the notes.

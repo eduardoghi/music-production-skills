@@ -129,6 +129,33 @@ same checks on the local separations, and keep the two sets apart in every file 
   - In one song, adding a wide harmonic layer to the guitar stem barely helped explain two other separators' guitar
     stems (0.601 to 0.606 in one chorus). The layer alone explained about half of their piano and "other" stems in
     another chorus, so they treated it as another instrument too.
+  - In this fit, a least-squares fit of one complex gain per band and block with a single candidate, the share
+    explained in each band and block equals the magnitude-squared coherence between the candidate and the judge's
+    stem, estimated over that band's bins and that block's frames. The overall share is those coherences averaged
+    with each block's energy as the weight. Fits with several candidates together, real gains or other windows don't
+    share that equivalence. That coherence falls toward zero when another source dominates the judge's stem.
+  - For a verse layer 25 dB under the guitar, the judges couldn't decide. That shows the test losing sensitivity for
+    weak layers, not a level below which it never works, and a low share there says nothing about whether the layer
+    exists.
+  - Correlating the fine level fluctuations of one partial in two stems of the same separator didn't decide either.
+    The medians were 0.03 to 0.18 in every section, including a chorus believed to hold one instrument, since the
+    separator adds its own modulation to each stem.
+- **A layer the separator split off the guitar.** Calibrate on a section where an independent layer is known, then
+  compare. In one song's ending, three stems of one separator rose and followed the guitar's last phrase.
+  - Other separators' guitar stems explained 0.36 and 0.37 of them there, against 0.03 and 0.09 for the known layer
+    in a chorus. Their "other" and piano stems explained 0.03 to 0.07, and one separator left those two empty.
+  - The stems followed the guitar's envelope (correlation 0.68, against −0.61 for the known layer) and were as narrow
+    as the guitar (left-right correlation 0.96, side 16 dB under the mid), where the known layer was wide.
+  - So it was guitar split across stems, and no layer was rebuilt there. The excerpt kept playing as part of the
+    original guitar until the guitar was rebuilt.
+- **The same instrument in another section.** To ask whether a layer is an instrument already rebuilt elsewhere,
+  compare how the separator colors it. Take the band difference between the stems and the rebuilt instrument in the
+  section where it was approved, and the same difference against that instrument playing the new section's notes.
+  - A verse layer differed from the chorus bed's coloring by 2.95 dB from 254 Hz to 2 kHz, close to the spread
+    between the choruses themselves (1.5 to 1.7 dB), and was 6.6 dB darker above 2.5 kHz.
+  - That supports the same instrument, or a close relative, with less treble. Spectral similarity between sections
+    doesn't prove the identity, so the layer went to listening as a candidate with controls, and the listener
+    approved it.
 - **Vocal bleed becomes notes.** Every transcription of a guitar stem (sixteen of them) put in a line that the lead
   vocal sang. Same contour, same timing, the same harmonics in the vocal stem's spectrogram, and a slide that matched
   the voice's.
