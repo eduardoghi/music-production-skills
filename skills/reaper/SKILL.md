@@ -140,6 +140,10 @@ type prefix, such as `VST3:Kontakt 8` or `JS:`. `format` is `wav16`, `wav24` or 
   For a ramp that had to match a dB-linear curve computed offline, a point every 10 ms along it worked. Renders
   matched those curves to −83 dB of residual, at worst −84 dBFS in a single sample. That spacing was validated in that
   project, not compared with others, so treat it as a working value rather than a requirement.
+- **Effect parameter envelopes.** Confirm each one by render, against a render with the effect bypassed or the envelope
+  flat. One envelope on a ReaEQ band gain, written with the normalized values `fx.set_param` used, applied 6 to 7 dB
+  more than meant while reading the value back looked right (`plugins/reaeq.md`). The same automation on a VST3
+  equalizer applied what was written.
 - **Section changes.** Ramps linear in dB that end 20 ms before the downbeat let the new section's attack land at its
   new level. An eighth note worked for a percussive part and one beat for a sustained pad.
 - **Folders.** A folder track's pre-FX volume envelope (`volume_prefx`) scales the sum of its children, return tracks

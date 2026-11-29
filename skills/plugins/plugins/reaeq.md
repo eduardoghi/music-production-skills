@@ -48,6 +48,26 @@ White noise went through band 4 set to each type from 0 to 9, at 2.1 kHz with th
 Types that only act through their gain read flat at 0 dB, so this test can't tell them apart. Every state written this
 way read back identical.
 
+## An automated band gain that didn't match its value
+
+Observed once, in REAPER 7.86 x64 with this ReaEQ inserted by `fx.add` after an amp simulator. Band 2 was left as
+type 8 (band), moved to 1.7 kHz with a width of 1.5 octaves, and its `Gain-Band 2` was automated with `envelope.set`.
+- **Values written.** The envelope points used the normalized values that `fx.set_param` had shown as the intended
+  gains, 0.5 for 0.0 dB, 0.3359 for −3.5 dB, 0.2109 for −7.5 dB and 0.1777 for −9.0 dB.
+- **Values applied.** Rendered against the same project with ReaEQ bypassed, a flat envelope at 0.5 raised the third
+  of an octave around 1.7 kHz by 6.3 dB (4.9 dB at 1.4 kHz, 5.2 dB at 2 kHz), where 0.0 dB was meant. A passage written
+  at 0.1777 (meant −9 dB) came out about 2 dB down once the effect of a simultaneous return level change was taken out.
+- **Read back.** `fx.params` at the edit cursor showed the envelope's value in the same scale as `fx.set_param` (−3.0
+  dB for 0.3555 in a passage written at 0.3359), so reading back looked right while the render didn't.
+- **Cause.** Not confirmed. The envelope may store this plugin's parameter in another scale than the normalized one,
+  but that wasn't checked. Other ReaEQ parameters and other envelope writers weren't tested, so this isn't known to hold
+  for every ReaEQ automation.
+- **What worked.** The same cut automated on FabFilter Pro-Q 4 (VST3, gain normalized as 0.5 + dB / 60) landed within
+  0.1 dB of the intended −9.0, −7.5 and −3.5 dB on render.
+
+Check any automated effect parameter by render, against a render with the effect bypassed or with the envelope flat,
+before trusting it. Reading the value back doesn't show what the plugin applied.
+
 ## A Butterworth low pass
 
 Type 3 with a width of 1.876 octaves at 2.1 kHz gives Q 0.7071 by the RBJ formula that converts octaves to Q. At
