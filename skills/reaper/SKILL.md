@@ -43,6 +43,17 @@ Every call prints JSON and exits with a code that says what happened.
 
 - Pass `--expect-project <path.rpp>` to any command that changes a project, so it is refused if another tab is in
   front.
+- After `project.save` with a new `path`, the tab carries the new name, and a command sent with `--expect-project` and
+  the old path is refused (`wrong_project`). When several versions are built in one tab, confirm the active project
+  after every save under a new name (`ping` or `project.info`), and set every state a version depends on (mutes, sends,
+  faders, effect states) explicitly for that version, rather than relying on the previous one having been undone.
+- A later plain save writes to whatever the tab is called. Saving each version under its own name to render it, then
+  saving the next changes, writes them over the project just rendered, and versions built from that file inherit them.
+  After rendering a copy, save the tab back to the working file. The render record keeps the SHA-256 of the project it
+  read, so comparing it with the file shows which projects changed after their render.
+- The render settings of a copy travel back with it. Changing them with `render.configure` in a validation copy and
+  then saving the tab back to the working file gives the working file the copy's `RENDER_FILE`. Configure renders
+  after returning to the working file, or read that line back before rendering it.
 - Each changing command is one undo step, and its answer says whether the project changed.
 - With several REAPER instances open, pass `--instance`. `mps reaper instances` lists them with their heartbeat. A
   script that calls `mps.reaper.call` directly is pinned to one with the environment variable `MPS_REAPER_INSTANCE`.
@@ -101,6 +112,11 @@ type prefix, such as `VST3:Kontakt 8` or `JS:`. `format` is `wav16`, `wav24` or 
   of the same pitch, and a bar that repeated the chord went silent. Join a shared note into one note across the change
   when the part has no deliberate re-attack there, which a measure of the onset strength at the bar lines can tell.
   When the part does re-attack, end the earlier note before the new one starts.
+- A pitch-bend curve built by interpolating between breakpoints ramps across every gap between two events on the same
+  channel. A note that starts already bent, with no centre point before it, makes the curve slide from the previous
+  bend on that channel, however long ago, and every note in between comes out out of tune. Give every bend event a
+  centre point just before its first value, and check the written channel for any stretch off centre longer than the
+  events meant.
 - A keyswitch placed before the render start is lost, so the first note renders without its articulation. Start the
   render before the first keyswitch, or repeat the keyswitch inside the range.
 - When the song's first downbeat isn't at 0 (it was at 0.62 s in one project), REAPER's bar grid is offset from the
@@ -165,8 +181,12 @@ type prefix, such as `VST3:Kontakt 8` or `JS:`. `format` is `wav16`, `wav24` or 
 - **A separate crash.** In the same session, one render process ended with exit code 0xC00000FD, which is
   `STATUS_STACK_OVERFLOW`, not a lack of memory. Its cause wasn't investigated. The same render succeeded after the
   instance was restarted, but that doesn't show the memory caused it.
-- **Opening a heavy project.** REAPER stays busy for a few seconds, and the bridge's heartbeat looks stalled meanwhile.
-  Wait for it before reading the instance as dead.
+- **Opening a heavy project or loading a plugin state.** REAPER stays busy for a few seconds, and the bridge's
+  heartbeat looks stalled meanwhile. Wait for it before reading the instance as dead. Writing or loading a large plugin
+  state, or adding an instance of a big sampler, can stall it for tens of seconds, and calls fail with "no live REAPER
+  instance" while REAPER keeps running. Retry every few seconds for up to a few minutes. After a timeout or any such
+  interruption, read the state back (`project.info`, `fx.state_get`) to see whether the previous command ran before
+  sending it again. With little free memory, close tabs holding big instruments first.
 
 ## Consolidating approved parts
 
@@ -187,6 +207,11 @@ Once parts are approved, a checkpoint project keeps them safe and editable at on
 - Bake the level into the approved render, so its track stays at 0 dB with no automation, and put the level on the
   source's fader. To confirm an envelope applies once, render the approved parts together, subtract the other parts'
   files and compare what remains with the approved file. It matched at −176 dBFS in one checkpoint.
+- **Processing done outside REAPER.** It can be rebuilt editable. Filters go into ReaEQ bands written in the state or
+  into a small JSFX, fixed gains go on faders, and gain curves go into volume envelopes with dense points. Test the
+  filters on noise against their offline versions before building. What remains between the render and the offline
+  mix then comes from how REAPER interpolates the envelopes, so judge it against that, not against a sample-exact
+  match.
 - **Fades at item edges.** The audio items in these projects carried REAPER's default fades of 10 ms at both ends
   (`FADEIN 1 0.01 ...` and `FADEOUT 1 0.01 ...` in each item), and their MIDI items had none (`FADEIN 1 0 ...`). Read
   those lines before comparing a render with the offline sum of its files. Where an item has a fade, leave out a
@@ -223,6 +248,28 @@ and only rendered.
 - Confirm the result with a render, against the offline sum of the parts the project should play (see Fades at item
   edges above) and with the list of tracks that really play.
 
+### Lines the bridge doesn't write
+
+Observed in REAPER 7.86 (x64) on Windows. Write these lines into the saved file, then open it and save it again under
+another name in REAPER and read the lines back, as with any text edit.
+- **Hardware outputs.** `send.add` needs a destination track, so the bridge can't send a track to the audio device's
+  outputs. In a track's chunk the send is a line such as `HWOUT 0 0 1 0 0 0 0 -1:U -1`, written after its `MAINSEND`
+  line. Following ReaTeam's State Chunk Definitions (`github.com/ReaTeam/Doc`), the fields are the output index (0 for
+  the first stereo pair, outputs 1 and 2), the send mode (0 is post-fader), volume, pan, mute, phase, the source
+  channel, the pan law (`-1:U`, the default) and the automation mode. That line came back unchanged after REAPER opened
+  and saved the file.
+  - Guides and references that should be heard but never rendered can sit in a folder whose `main_send` is off and
+    whose only output is that hardware send. With the guides playing, a render of the master came out identical to the
+    instrumental alone.
+  - That null test shows the guides stay out of the master render. It doesn't show that they reach the headphones,
+    which depends on the user's audio device and on which physical outputs feed the headphones. Check by ear on the
+    user's setup, and change the output index when the headphones sit on another pair.
+- **Recording.** Tracks the bridge had added carried `REC 0 0 1 0 0 0 0 0` (not armed, mono input 1, input monitoring
+  on, recording the input). REAPER monitors an input only while its track is armed. The record folder is the project
+  line `RECORD_PATH "<folder>" ""`, relative to the project. The project's `<RECORD_CFG` held `ZXZhdxgAAQ==`, which
+  is what the render configuration holds for 24-bit WAV. These values are what the tested configuration showed, not
+  defaults REAPER guarantees, so read them back from each saved file.
+
 ## Plugin state
 
 Some plugin settings aren't host parameters, such as a Kontakt instrument or a setting deep in a library's menus.
@@ -244,6 +291,12 @@ mps wav variation --reference orig_1.wav orig_2.wav orig_3.wav --candidate resto
   their whole state, and recording the parameter text keeps it. A JS effect with `@serialize` can store more than its
   sliders, which that text doesn't capture. Read the text after every set too, since a value computed for the wrong
   range can be far off (`plugins/reaper-js.md`).
+- In REAPER 7.86 x64, `fx.state_get` on ReaComp failed with "plugin gives no vst_chunk", where ReaEQ in the same
+  chain gave its state. Its settings are all host parameters, so copying every parameter's normalized value with
+  `fx.set_param` and comparing the displayed text reproduced it. Confirm such a copy by render.
+- Right after `project.open`, `fx.state_get` on a ReaEQ of the opened project failed with the same message, and a few
+  seconds later it returned the state. Wait after opening a project before reading its effects' states, and retry
+  before concluding that a plugin has none.
 - Some states can be built without the plugin's interface, by editing the stored block. The `plugins` skill has the
   verified cases (Omnisphere, Helix Stadium Native, Archetype Tim Henson X, ReaEQ). Confirm each built state by
   reading it back and by a render, since a plugin may accept a state it can't play.
@@ -319,6 +372,21 @@ mps render project.rpp --expect out.wav --samplerate 44100 --channels 2 --subtyp
 - Repeated renders of the same project can differ, from round robin samples or modulation (ValhallaVintageVerb with
   its default modulation never rendered the same twice). Before reading a difference between two versions as a
   change, render each a few times and judge them with `mps wav variation`, or turn the modulation off while comparing.
+- **The level of a return on its own.** Render the project with the main send of the track that feeds the return
+  turned off, so only the return reaches the master. Subtracting a dry render from a wet one misreads it, because two
+  renders of a sampled instrument differ. Subtracting renders is reliable only when the signal they share is identical
+  and aligned in both, which a null test of that shared part can confirm first.
+- **A return that matches its dry renders.** To adjust a return section by section after rendering, render each dry
+  part alone first, then add each dry file with `item.add_audio` on a track whose main send is off, send it to the
+  return at the original level and mode, mute the instrument tracks and render the return alone. The return then
+  holds exactly the notes of the dry files, which a third render of the instruments wouldn't, because of round robin,
+  and the dry parts plus that return match a render of everything in one pass.
+- **A plugin installed but not yet scanned.** Every render process starts a new REAPER, which scans plugins it
+  doesn't know. A plugin that stops answering during that scan (REAPER shows "VST Plug-in Scan", "This VST plug-in is
+  not responding") makes `mps render` end every render, on every project. Treating that dialog as progress would hide
+  a hang, so don't. Let the plugin finish its first run (its own scan or activation) in a REAPER the person controls,
+  or have it removed, before rendering. A REAPER that was already running doesn't see plugins installed after it
+  started, so restart it (the bridge comes back under a new instance id) to load them.
 - **Load delay with several instruments.** In one project with six EZdrummer 3 instances, `fx_delay` 10 wasn't
   enough.
   - The last instance stayed silent for the first 60 s of the song.
@@ -326,6 +394,34 @@ mps render project.rpp --expect out.wav --samplerate 44100 --channels 2 --subtyp
   - With 40 s, each part matched its single-instance render within 0.01 dB of loudness per section.
   - 40 s is what that project and machine needed, not a general value. Check a render of several instruments against
     single-instance renders of the same parts, the start of the song first, before trusting it.
+
+## ARA plugins
+
+Observed in REAPER 7.86 x64 on Windows 11 with the VST3 builds of Melodyne 5.4.2, SpectraLayers Pro 13.0.30, Auto-Tune
+Pro 11.0.0, RePitch 2.0.109, VocAlign 7.0.4, Revoice Pro Link 5.1.32 and RX 12.1.1. What each of them did with ARA is
+in its note in the `plugins` skill, and none of it is assumed for other versions or other ARA plugins.
+
+- **Turning on.** `fx.add` of one of these plugins on a track with audio items turned ARA on, and REAPER placed the
+  plugin first on the track even when another position was asked. A JSFX already first didn't prevent it. REAPER's own
+  message says ARA is only allowed as the first effect of a track or take, and not on both.
+- **In the saved project.** ARA shows in four places, the ARA archive id at the end of the plugin's `<VST` line, an
+  `ARAMOD` line in each item, `<ARA` and `<ARASRC` blocks after the tracks, and an `ARA_POOLED_EDITS` line. The
+  `<ARA` blocks hold the plugin's analysis and edits, and can reach megabytes.
+- **Turning off.** The per-plugin "Disable ARA" sits in the compatibility settings of the FX browser and the global
+  switch in the preferences, both reachable only through the interface.
+- **Removing ARA by hand, always in a copy.** Save or copy the project under a new name, delete those four kinds of
+  lines in the copy only, and change its render file so it can't overwrite the original's. The original keeps its ARA
+  edits. The copy loaded the plugin without ARA, but Auto-Tune didn't take back the state it saved under ARA, so open
+  the copy, set the parameters again, save it, then render it.
+- **Rendering in the running instance.** Action 42230 (render with the most recent settings and close the dialog),
+  sent as `WM_COMMAND` to the main window, rendered the open project inside the instance. It uses that project's
+  render settings, so set them with `render.configure` in a copy first. For the plugins above it gave the same result
+  as `mps render`, also after their window had been open while they analyzed. With a render delay set, a
+  `Render Queue Delay` dialog came up first, and its `OK` started the render.
+- **Closing.** Two instances that had loaded RePitch, VocAlign and Melodyne didn't exit after action 40004 and stayed
+  on an empty JUCE window, while one with only VocAlign and Revoice Pro Link exited normally. Save every project
+  before closing, and when the instance hangs that way, end only that instance's process by its id. Its projects were
+  intact afterwards.
 
 ## Plugin windows
 
@@ -343,17 +439,26 @@ drag from that handle to a folder window in Explorer wrote the file there (`plug
 That is one validated case, not proof that other plugins built on the same framework accept it. It moves the pointer
 like any real input, so ask first, then check that the file exists and holds the expected notes.
 
+A standard save dialog can show the name written into its edit and still save under another. Writing the edit with
+`WM_SETTEXT` alone was ignored in several programs (`plugins/prism.md`, `plugins/spectralayers.md`, and the
+`fl-studio-scripting` skill's dialog table, each with what worked there). Read the name back before saving, and read
+the text of any overwrite confirmation (UI Automation reaches it) before answering. A confirmation that names the
+source file means the new name wasn't taken, so answer No.
+
 Deferred scripts kept running while a plugin or REAPER showed a modal dialog, so the bridge still answers then.
 
 ## Known limits
 
 - No host API loads a Kontakt `.nki` or snapshot. Load it once through Kontakt's Load dialog (`plugins/kontakt.md` in
   the `plugins` skill) and keep the state.
-- The scripting API has no ARA access, so Melodyne and SpectraLayers are tools for a person working in REAPER, and
-  their results come back as exported files.
+- The scripting API has no ARA access. ARA edits are made in the plugin's own window, which UI Automation reaches for
+  some plugins (`plugins/prism.md` and `plugins/vocalign.md` in the `plugins` skill). Otherwise they are made by a
+  person, and their results come back as exported files or renders.
 - Projects are built through the API. Writing `.rpp` text from a template was measured and not adopted as the default
   (`docs/reaper-investigation.md`). Editing a saved project's text is the exception for memory (see Editing a saved
   project as text). Reading a saved project, as `mps render` does for its record, is fine.
+- **Hardware outputs and recording settings.** The bridge has no command for a send to the audio device's outputs, a
+  track's record input, arm or monitoring, or the record folder (see Lines the bridge doesn't write).
 - **Sidechain routing.** `send.add` picks the source channels but not the destination's. Every send arrives on the
   destination's channels 1 and 2, so the bridge can't feed a compressor's sidechain input on 3 and 4. A destination
   channel argument is a future improvement for the bridge.

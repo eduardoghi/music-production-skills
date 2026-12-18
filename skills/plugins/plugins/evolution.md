@@ -111,6 +111,12 @@ Observed with no snapshot loaded:
   below, which shifts the index of every channel after it, but not their notes.
 - Manual. `Channel-Based Strings` picks the string from the MIDI channel, channel 1 for the highest string by default.
   The legato logic also runs separately per MIDI channel, which needs Kontakt's MIDI input set to omni.
+- **A library's state from an archived project.** A Kontakt state saved inside an archived project can be reused
+  without touching that project. Copy the project file, open the copy, read the state with `fx.state_get`, save it to a
+  file and close the copy, then restore it into the working project with `fx.restore_fresh`. Observed for Hollowbody
+  Blues (library version not recorded) in REAPER 7.86 with Kontakt 8.14.1. The restore reported the state as not
+  identical, as Kontakt's state bytes change on every read (`kontakt.md`), and a render showed the library playing.
+  This recovers a state. Changing the archived project itself is a different operation, which this doesn't need.
 
 ## Strings by MIDI channel
 
@@ -180,6 +186,10 @@ Observed in REAPER 7.86 on Strawberry 1.3.5, rendering the instrument alone with
   (median 14 against 9.5 to 10 dB), and a four-string chord after a stop stood 9.6 dB higher. Lower velocity made it
   worse (the sustain fell more than the attack), spreading the strings 12 or 30 ms apart lowered it about 1 dB, and
   `Pick Noise Amount` at 0% didn't lower it. The SETUP list has no signal blend like Indie Rock's `Signal`.
+- **Attack through a distorted amp.** Lower velocities with `Pick Noise Amount` at 0% softened the attack through a
+  distorted amp model in a sparse passage, but barely in a denser one where the amp saturated more, and in the clean
+  chain above lower velocity made the attack stand out more. How much velocity softens the attack depends on the
+  articulation, on the sample layer the velocity reaches and on the saturation after the instrument.
 - **The SETUP list.** Below the pickup it has, in order, Multitracking, Pick Style, Pick Modeling, Pick Noise Amount,
   Release Volume, the fretting settings, Prioritize Open Strings, Dynamic Morphing, the velocity settings, Dynamic
   Range, Channel-Based Strings, Starting Channel, Capo Position, Alternate Tuning, the strum settings, Legato Volume,

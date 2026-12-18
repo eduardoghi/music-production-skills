@@ -19,3 +19,22 @@ Observed in REAPER 7.86 on a sampled clean guitar DI, measured over one bar. The
 - REAPER crashed twice (access violation in ntdll) when a new project tab was opened right after a tab holding this
   plugin or Archetype Tim Henson X was closed. Keep a long batch resumable and restart REAPER when the bridge goes
   quiet. The cause wasn't isolated further.
+
+## Parameter names and one clean setting
+
+Observed on the version its state records (`pluginVersion="1.0.1"`, the binary carries no version resource) in
+REAPER 7.86.
+- The plugin reported 2,233 host parameters. The first 150 or so are its controls, and the rest are MIDI CC slots
+  (`MIDI CC 0|0` and on).
+- `Amp Type` picks among three amps whose controls carry their own names, `D.I. Funk Console` (Funk),
+  `The Clean Machine` (Clean) and `The Amp Snob` (Snob). The cabinet follows the amp when `Amp/Cab Linked` is on.
+- Pre-amp sections are `The Postal Service` (an envelope filter), `The 4th Position Comp` (on by default),
+  `The Tuber` and `The Big Rig Overdrive`. Post sections are `The 80s Chorus`, `Delay-y-y` and `The Wash` (a reverb
+  with a shimmer switch). In the default state the chorus, the delay and the reverb were off, as were the two drives.
+- The Clean Machine has `Volume` (32% by default), `Bright`, `Bass`, `Middle`, `Treble`, `Presence` and `Output`, with
+  no separate gain. As on a combo without a master volume, `Volume` should be what sets the drive, but its effect wasn't
+  measured on its own here.
+- The Clean Machine at `Volume` 60% with the linked cabinet (`Ribbon 121` on the left channel, the default) and the
+  compressor on came out much darker from 3.2 to 6.4 kHz than a distorted reference guitar at the same loudness, and
+  with a stronger pick attack. That belongs to this amp, cabinet and microphone, not to the plugin
+  as a whole.

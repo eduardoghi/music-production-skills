@@ -7,6 +7,14 @@ Observed in REAPER 7.86, VST3, set through `fx.set_param` by the text each param
 - Each band shows as `Band N Used`, `Shape`, `Frequency`, `Q`, `Slope`, `Stereo Placement` and `Gain`. The gain is
   normalized as 0.5 + dB / 60, so 0.5 is 0 dB and the range is ±30 dB.
 - `Slope` applies to the cut shapes and reads as text such as `12 dB/oct`.
+- A band acts only once `Band N Used` shows `Used`. An unused band shows `Bell`, `1000.0 Hz`, `Q` 1.000 and
+  `12 dB/oct`.
+- `Shape` takes its option by text, such as `Low Cut` or `High Shelf`, found by stepping the normalized value and
+  reading the text back.
+- Each band also has dynamic and spectral parameters (`Dynamic Range`, `Threshold`, side chain, `Spectral Enabled`).
+  A band starts with `Dynamics Enabled` shown and `Dynamic Range` at 0.00 dB. Bands used as static EQ were left that
+  way, and whether the dynamics act at that range wasn't measured.
+- The instance reports 610 parameters, so look them up by name.
 
 ## Cut filters aren't Butterworth at the default Q
 

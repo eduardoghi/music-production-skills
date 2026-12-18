@@ -37,6 +37,9 @@ These are the exact names in the API, and some differ from the panel. `BassFreq`
 | `ReverbMode` | Concert Hall |
 | `Bypass` | Off |
 
+In REAPER 7.86, `ReverbMode` and `ColorMode` took options such as `Plate` and `now` by stepping the normalized value
+through `fx.set_param` and reading the text back.
+
 The plugin reports 162 entries, and the 144 after these are `MIDI CC #` slots that `fl_plugin_params` hides. These
 were read through the bridge, but `fl_plugin_set` wasn't tried on them yet, so confirm the first change in the `text`
 field of the answer.

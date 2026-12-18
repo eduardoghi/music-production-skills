@@ -27,6 +27,15 @@ hit, rendered and measured, so the piece is identified by its sound and not only
 47 and 45 sounded nearly the same pitch on this kit, so check toms by ear on another one. The cymbals came out about
 20 dB below the kick with the kit's mixer preset, which is a mixer setting rather than the map.
 
+### Snare variations, rolls and hands
+
+Measured in REAPER on a BrightRoom snare (SD53), with only the snare microphones open.
+- Many notes besides 37, 38 and 40 play the snare (for example 6, 39, 66, 68, 69, 70, 125 and 126). A one-hit scan
+  makes them look different from 38, but that is the round robin. A part with some 38s changed to 69 rendered
+  identical to the part with 38, so on that kit 69 plays the same samples as 38.
+- The snare cycles about ten samples by itself at one velocity, with peaks a few dB apart and no left-right pattern.
+- No note sounded like a roll or a buzz. A roll has to be written hit by hit, with the hands in the velocities.
+
 ## Controlling it
 
 - Through the bridge it reports 245 parameters, and only 5 are real (`1. Bleed - OH`, `2. Bleed - Ambience`,
@@ -151,6 +160,19 @@ and above 83, which may be other articulations and weren't identified.
   65. The time to fall 20 dB went from 32 ms (21 and 44) and 85 ms (42) to 224 ms (46), 421 ms (26) and 732 ms (60).
 - The same note decayed differently on other hi-hats (46 took 435 ms on a Paiste 2002 Sound Edge 15" and 290 ms on a
   Paiste 2002 Big Beat 16"), so pick an open note by measuring the hat in use.
+- On the BrightRoom's Paiste 2002 Sound Edge 15" (HA03_01) in a whole song, 42 fell 20 dB in about 130 ms, 24 in about
+  230 ms, and 25 and 26 both in about 380 ms. Each hi-hat needs its own map from the wanted durations to notes.
+
+### Close and ambience microphones as separate passes
+
+Tried on 3.1.2 with the MainRoom's `Studio Basic` mixer and pieces from the three core rooms.
+- Turning off the non-linear mixer effects first (`active 0` on the LA-2A, console and tape slots, keeping the EQs)
+  makes the passes add up. Then one pass with the ambience channels at volume 0 (Oh, OhR, Kit, KitR, OhMono, Amb, AmbR,
+  AmbMono and Trash) and one with the close channels at 0 (Kick, KickExt, KickSub, SnareTop, SnareBottom, Hats, Tom1 to
+  Tom5 and Ride) can be mixed afterwards at any room level and width. In `Studio Basic` the Kit and KitR channels are
+  already at 0.
+- Each position's only per-drum property in the state is the pitch factor (`drumProps3`), so a tom's length can't be
+  set there. The factor scales the pitch about proportionally (1.125 took a tom from 112 to 125 Hz).
 
 ### Percussion pack
 
@@ -179,3 +201,10 @@ were identical sample by sample (a whole-song kick part and hi-hat part). Blocks
 kits differed in other positions stayed within −70 dB of each other. That differs from the Post-Rock renders above,
 which left −10 to −13.5 dB of residual between two REAPER renders, so check repeatability per library before relying
 on it.
+
+With the core library, the notes of one part rendered as separate passes (one subset of notes per pass, the same
+state and render settings, nothing after the instrument) added up to the pass with all of them within numerical
+precision. That lets each group of notes get its own gain afterwards. The equivalence isn't guaranteed. Validate the
+sum against the combined pass whenever the state, the library, the render settings or any processing on the passes
+changes, and keep in mind that a compressor or other non-linear processing after the sum responds to the levels it
+receives, so it has to run on the summed passes.

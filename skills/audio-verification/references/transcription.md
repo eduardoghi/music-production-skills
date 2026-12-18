@@ -220,3 +220,94 @@ These come from one guitar part with heavy stereo processing, again as examples 
   section.
 - An audition of transcribed notes with one fixed level hides the layer's dynamics. Give each note the stem's level
   at that note, or the comparison by ear will mislead.
+
+## Lyrics, doubles and breaths from separated vocals
+
+Observed with openai-whisper large-v3 on separated vocal stems of one generated song, each clip normalized to the same
+peak before transcription.
+- **Read the text with the level.** Normalizing a clip made Whisper transcribe a lead voice leaking into a backing
+  stem at −45 dB as if it were sung there. On held vowels and on clips with no speech it produced stock phrases such as
+  "Thank you for watching". An empty transcription doesn't prove there is no voice (a held vowel, a vocalization), and
+  a recognized word doesn't prove an independent voice, since it can be leakage of the lead.
+- **Several transcriptions.** When the transcriptions of different separations disagree, keep their variants and mark
+  the words they disagree on. Choosing the source that agreed most with the others, line by line, picked the worse text
+  in several lines. A text written from the variants, with each word's time taken from the sources that have it, kept
+  the timing and showed where the doubt was.
+- **Doubles by note.** A held vowel runs past the end a transcription gives to its word. Measure a double note by note
+  (the backing stem's level against the lead and whether its pitch follows the lead), then give each word the result of
+  its notes, rather than measuring over the word's span.
+- **Breaths.** Measure them against the sung voice in the same band, not against the floor. A vocal-only separation
+  leaves the gaps between phrases near digital silence, so any level above that floor says nothing.
+  - What worked better there was to look only outside the phrases, with a margin of 40 ms, at noise from 1.5 to 8 kHz
+    without pitch, no more than 40 dB under the sung voice in that band.
+  - Tell breaths from consonants by more than one feature, such as the length, the balance between 1 to 4 kHz and 5 to
+    10 kHz, and whether the next word starts with a fricative (s, f, h, sh, ch, th). Level alone counted mostly the s
+    of words starting a phrase.
+
+## Auditing a drum rebuild against the original
+
+Worked out on one rock drum part from a generated song, with the original and the rebuild split by the same per-piece
+drum separator (three separations of the original).
+- **Separate the rebuild too.** Run the same separator, with the same settings, on the rebuilt drums. Its bleed and
+  smearing then weigh on both sides, and the rebuild's MIDI says what its stems should contain. The same separator
+  doesn't guarantee the same artifacts on different material (another kit, another mix, other overlaps), so read a
+  difference between the two as a lead to check in the mixes, not as proof.
+- **Calibrate the onset detector on the rebuild first.** Choose each piece's thresholds by how well they find the MIDI
+  notes in the separated rebuild, then apply them to the original. Uncalibrated, a detector can find several times the
+  hits the part has. Report the calibrated error rate with the findings (there it was good on kick, snare and hi-hat and
+  poor on toms and cymbals), and don't read single hits on pieces it can't find.
+- **Use a smooth envelope in low bands.** A mean of the squared signal over short frames ripples at twice the frequency
+  of a kick or a tom, and each ripple reads as an attack. A Hilbert envelope smoothed over a few milliseconds avoids it.
+- **Make every frame a whole number of samples.** At 44.1 kHz, `int(0.002 * sr)` is 88 samples, which last 1.9955 ms,
+  and reading frame k as k × 2 ms stretches every time by 0.23%. Over a song that looks like a growing drift between
+  the MIDI and the render. Work at 48 kHz (96 samples per 2 ms) or convert frame indexes with the real hop, and before
+  blaming a tempo map, check one clean render of a single piece against the MIDI times.
+- **Read dense passages again.** A detector that scores well over the whole song can still miss a hit in a roll that
+  falls in the previous hit's tail, under a threshold set from the local maximum, and turn a continuous roll into a hit,
+  a gap and a roll. In fills, rolls and flams, read the attacks again with no threshold relative to the loudest hit,
+  only the rise of the level, and check each attack in every separation before calling a gap real. Frames of 1 ms and
+  a rise over 6 ms above 6 dB worked on that part, as a starting point to check, not as settings for every part.
+- **Compare spacing, not only counts.** A fill can match in hit count and still differ, such as an even roll against
+  pairs with gaps. List every interval of the fill, from its first hit to the downbeat after it, since gaps at the start
+  and where a roll passes to a tom don't show in the middle.
+- **A hit in one piece's stem can be another piece's bleed.** A rise in a piece's stem, even in every separation, can be
+  another piece leaking in. For each hit read from a separated stem, also check its level against that piece's other
+  hits and which stem rises most at that instant. Two added toms there turned out to sit tens of dB under the other
+  toms, on a snare and a kick hit.
+- **Suspect bleed in a pulse that only one separation shows.** A pulse of weak hits in one separation can line up with
+  another instrument, such as a palm-muted guitar. Check it by ear before writing it.
+
+### Comparing rebuilt kits against the original
+
+From choosing and processing drum libraries for the same part, with the rebuilt kits rendered as one pass per piece
+group.
+- **A matching average spectrum doesn't mean matching dynamics.** Kits whose octave spectrum matched the original's
+  still had far higher crest factors in some excerpts. Measure the crest factor (sample peak over RMS) per excerpt, then
+  find the peaks. Rebuild each piece group the way the mix was built (same gains, room and EQ), check that the groups
+  sum to the render, and list the largest peaks of each excerpt with the group behind each and the nearest MIDI note.
+- **Compare each piece's level against velocity, hit by hit.** For hits with no other note of the same piece within
+  80 ms, take the level of the first 30 to 35 ms in the piece's band, in the original's separated stem of that piece
+  and in the rebuilt group, and fit level against velocity. A library can follow the velocity more tightly than the
+  original, so its hardest hits stand out and its softest layer stays audible where the original barely plays. Check
+  soft notes in the stems before blaming the library, since some may be transcription errors. A piece whose stem is
+  almost empty outside a few passages (toms there) gives no usable curve.
+- **A velocity map is one remedy for that cause.** Mapping each library's velocities so its level curve follows the
+  original's brought the crest factors close to the original's without a compressor. It fits peaks caused by a
+  library's velocity response. Peaks from the mix itself (a room, a bus, a track that needs control) still call for
+  compression.
+- **Measure the room on the piece's own stem.** A tail measured on the whole kit after the few hits with nothing else
+  around them can carry cymbals ringing, and there it asked for much more room than the original had. Measure tails on
+  the separated stem of the piece, over all its hits, against a reference separated by the same model, since a
+  separator shapes tails too, though not necessarily the same way on both.
+- **Pieces that sound together confuse a band measure.** When toms fall on snare hits, the snare's low body enters the
+  tom band, and a tom-against-snare level read on the mix depends on the snare. Measure such pairs on the separate
+  groups. Check what a separator does to the pieces in question before using it to calibrate levels (one model took
+  about 10 dB from the toms relative to the snare in that song).
+- **Check section levels before automating.** A rebuild can match every section's level and still have a smaller
+  short-term level spread than the original. Look at the moments where the original is much quieter. If the notes
+  there are real, the difference is how long the rebuilt kit sustains between hits (room and decay filling the gaps),
+  and if they aren't, it is the part. Neither calls for automation.
+- **Shorten a piece with a gate opened by its MIDI notes.** A gate keyed on the piece's own level, with a fixed
+  threshold under the loudest peak, cuts soft real hits along with the ring. A gate opened by each MIDI note of the
+  piece (open at the note, hold about 30 ms, release over about 60 ms, in REAPER a ReaGate keyed by a trigger track)
+  shortens soft and loud hits alike. Check any gate hit by hit against the notes, not only on the loud hits.

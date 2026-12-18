@@ -26,6 +26,10 @@ left out.
   near a dotted eighth (0.63 s) in two separators and two choruses, which looked like a delay. A dry rebuild of the
   part, with no delay at all, peaked at the same lag in one chorus (0.20 against the stem's 0.12), so at least part
   of it came from the rhythm. A delay at that time stayed a hypothesis for the listener, not a measured setting.
+- A gain that follows each note's envelope, such as a transient shaper or an expander that lowers the decays, adds
+  ripple to the decays and low-frequency products from its own modulation. Measure the decay's irregularity (the
+  residual of a line fitted to each decay, on notes with room after them) against the reference and against the
+  processor off before raising its strength. It may bring no measurable gain.
 - A diffuse, darkened wet signal mixed low may not show in a measure built on the high band. Delays cut at 3.5 kHz
   and 11 LU under the dry part left that envelope autocorrelation unchanged, so the measure couldn't confirm or rule
   them out.
@@ -61,6 +65,16 @@ To see the effect, measure the part with its returns against everything else fro
 phrase's active frames, before and after. Echoes of a delay that enter at the end of a phrase raise that measure there,
 so note where returns overlap the phrase.
 
+## Following a reference's level contour
+
+Copying the loudness difference between a separated stem and the rebuild bar by bar makes steps. The changes land on
+the bar lines, where the reference often moves gradually across them, and short ramps make them sound like a fader
+being moved.
+- Follow short-term loudness instead (windows of about a second with a short hop), as the median of several
+  separations, weighted by the agreement of the ones that are reliable in that passage.
+- Smooth the curve without delay and limit its slope.
+- Check it against the momentary loudness of each source at every point a listener flags.
+
 ## Mixing against a finished master
 
 When the reference is a released master, part of what separates it from a mix is its mastering.
@@ -75,6 +89,13 @@ When the reference is a released master, part of what separates it from a mix is
   and a deficit from 600 Hz to 1.2 kHz came from notes transcribed an octave low. On a guitar that needed more upper
   harmonics, a cut at 400 Hz before the saturator worked, so the saturator generated them, while a bright shelf alone
   overshot above 2.4 kHz and an EQ on the mids alone made it darker.
+- A narrow resonance, such as a kick's sub, spreads into a third-octave band, and a cut fitted to that band removes
+  only part of it. Look at a fine spectrum (resolution under a hertz) before choosing the filter. To find what should
+  go mono, compare side minus mid per third octave with the reference and narrow the image only in the bands where it
+  is wider.
+- A part much brighter than its reference stem in isolation may leave the mix's treble unchanged when other parts
+  dominate that band. A cut on it then only takes presence from the neighbouring band. Judge such a cut on the mix's
+  bands as well as on the part.
 - A reference whose brightness changes by section may need production that changes by section. The reference's level
   above 4.8 kHz moved from −40 to −23 dB between sections, while each fixed chain stayed between −30 and −35 dB.
   Switching chains per section, with 0.25 s crossfades starting 30 ms before the downbeat, and feeding reverb and delay

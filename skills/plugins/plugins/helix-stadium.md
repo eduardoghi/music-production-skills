@@ -59,3 +59,27 @@ Blocks converted for those differences, with their floats in little-endian order
 **Snapshots.** A block's `@enabled` holds a value and a `snapshots` array, and the preset's `params` has
 `activesnapshot`. Setting `activesnapshot` and copying the snapshot's values into `value` loaded the preset in that
 snapshot.
+
+## Amp and cabinet in the preset
+
+Observed on the same version, with a sampled electric guitar played into the plugin.
+- **Amp.** The Brit Plexi block (`Agoura_AmpBritPlexi`) stores `Channel`, `NormDrv`, `BrightDrv`, `Bass`, `Mid`,
+  `Treble`, `Presence`, `Master`, `Level`, `Sag`, `Ripple` and `Hype`, among others.
+- **Cabinet.** The cab block's slot holds a model such as `HD2_CabMicIr_4x12Greenback30WithPan` and the parameters
+  `Mic`, `Position`, `Distance`, `Angle`, `LowCut`, `HighCut`, `Level`, `Pan` and `Delay`, the ids that
+  `res\P35ModelUIDefs.json` gives for that cab. The same file lists 46 guitar and bass cab models whose ids end in
+  `WithPan`. Only the Greenback's entry was read, and the swap below to another cab kept those parameters working.
+  - `Mic` is an index into the `cab_mic_model` list of `res\P35Controls.json`, stored as an integer. That list had 12
+    entries, 57 Dynamic, 421 Dynamic, 7 Dynamic, 906 Dynamic, 30 Dynamic, 121 Ribbon, 160 Ribbon, 4038 Ribbon,
+    84 Ribbon, 414 Cond, 47 Cond FET and 67 Cond, so 3 is the 906 Dynamic and 9 the 414 Cond.
+  - Replacing only the slot's model string with another cab (`HD2_CabMicIr_2x12BlueBellWithPan`) kept the other
+    parameters, the state read back identical and the preset rendered.
+- **What the changes did in one test,** on a low-gain Plexi setting, measured on the guitar alone (the measures are in
+  `references/modulation-and-smoothness.md` in the `audio-verification` skill).
+  - More Presence and Treble, or more drive, each brightened the part a little, and together they added up. Both
+    also smoothed the high band and softened the pick attacks a little.
+  - A condenser on axis in place of a dynamic at an angle brightened it too, but made the high band rougher in dense
+    passages.
+  - Another cabinet moved the upper mids without adding brightness.
+  - These directions depend on the amp's setting, the cabinet, the microphone and the level of the signal coming into
+    the amp. Measure them again on another chain or input level.

@@ -22,6 +22,26 @@ export the detected notes of a separated bass stem as MIDI with no editing.
 - Read the IDs again on another build instead of trusting this table. The check marks of a menu are current only
   after sending `WM_INITMENUPOPUP` for it.
 
+## As an ARA effect in REAPER
+
+Observed on 5.4.2.006 (VST3) in REAPER 7.86 x64 on Windows 11. How REAPER handles ARA is in the `reaper` skill (ARA
+plugins).
+
+- Added with `fx.add` on a track with audio, it came up with ARA on.
+- With no edits, a vocal rendered close to the input but not identical, while a steady synthetic tone rendered
+  identical. Compare its output with renders of the same unedited setup, not with the source file.
+- The host sees `Pitch` and `Formant` (−24 to +24 semitones) and `Volume`. `Pitch` at +2 with no notes edited or
+  selected didn't change the render, in a separate render process or inside the instance, so it isn't a way to
+  transpose from the host. Edits are made in its window.
+- The editor showed the notes of the item selected in REAPER and stayed empty until an item was selected. REAPER's
+  select-all-items action 40182, sent as `WM_COMMAND` to the main window, was enough.
+- The window exposed nothing to UI Automation, and posted clicks and keys didn't open its menus. Its menus and dialogs
+  took real mouse input. Its sliders didn't move with the arrow keys, only by dragging.
+- Correcting pitch was `Edit > Select All`, then `Edit > Macros > Correct Pitch...`, which stays greyed out with no
+  notes selected. The dialog has `Pitch Center` and `Pitch Drift` (0 to 100 %) and `Snap to chord scale`. Without the
+  snap, notes went to the nearest chromatic semitone.
+- On a vocal it also took breath and noise before and after the phrase as notes, and the macro moved them too.
+
 ## Importing
 
 - A file passed on the command line wasn't open when the window appeared, but it showed up later as a second track

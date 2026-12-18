@@ -23,6 +23,13 @@ of what to check.
   lag within 20 ms.
 - **Align a whole recording by its notes.** A correlation over a whole take landed far from the right place because
   a long melisma skewed it, and aligning by the note onsets fixed it.
+- **Check an alignment tool's output with a measure that survives time stretching.** A tool that stretches time and
+  nudges pitch, as VocAlign does (`plugins/vocalign.md` in the plugins skill), changes the waveform, so a direct
+  waveform correlation against the guide can come out weak or point to a wrong lag even where the timing matches.
+  Compare features that don't depend on the waveform's shape. A log level envelope band-limited to the voice
+  (200 Hz to 5 kHz), correlated in windows of about 1.5 s, worked for a dub of the same voice. Onsets or the pitch-class
+  method above are alternatives. Check the chosen measure first on a dub with a known offset, and trust it only if it
+  recovers that offset.
 - **Spot a recorder's gate.** A phone or recording app can gate the take, leaving digital silence between phrases and
   cutting the ends. One word fell from −45 to −80 dBFS in about 0.15 s, against about 0.7 s for a natural decay. A cut
   end can't be restored, so ask for a new take.
@@ -57,11 +64,66 @@ recording.
 
 - **Tuning.** Measure tuning against the nearest semitone, on the middle 60 % of each note, so the scoops at the ends
   don't count. The take had a median deviation of 16 cents, and only 5 notes of 250 ms or more were over 25 cents.
+- **Signs of pitch correction.** On a pitch curve taken from a separation without instruments, and on notes long
+  enough to have a middle, look at how much the pitch moves inside each note, how much of the note sits within a few
+  cents of its median, how long the glides between joined notes last and whether notes start below or above and slide
+  in. Notes that stay nearly flat with very short glides point to strong correction. Notes that move and slide point
+  to a natural voice or light correction. These are signs, not proof of a process, since a singer can be very steady
+  and a correction can be set to keep the glides.
+- **A second take or a copy.** Compare the median pitch of the lead and of the double note by note. Small differences
+  that change from note to note are a sign of a second sung take, and no difference at all a sign of a copy. Neither
+  proves how the double was made. If the backing separation carries some of the lead, the difference shrinks toward
+  zero, so check that first. The timing between the two wasn't resolved by correlating their envelopes, which often
+  peaked at the edge of the search window.
 - **Notes that differ from the guide.** With the octave removed, a note that sits on a semitone but far from the
   guide's note is a different note, not bad tuning. Check which note the harmony supports with the accompaniment's
   chroma at that moment. Of nine notes that differed from the guide, four had the guide's pitch class clearly stronger
   in the accompaniment (1.00 against 0.30, for example). Those are questions for a new take, and tuning shouldn't
   move them.
+
+## Comparing versions of a take
+
+Check these two things before reading small differences between processed versions as an effect of the processing.
+
+- **How much the measure moves on its own.** Track the same file twice with the same settings. A neural pitch tracker
+  on a GPU returned different frame curves on two runs of one file, and the per-note summary of an untouched take moved
+  by a few cents between runs. Differences between versions within that spread don't separate them.
+- **Which frames a note's figure comes from.** When notes are found by mapping the take onto the guide (DTW, for
+  example), a short note's window can fall on different frames in each version, such as the top of a slide in one and
+  the next note in the other, and its deviation jumps although the audio there didn't change. Compare the two pitch
+  curves frame by frame over that note before blaming the processing.
+
+## The reverb of a reference vocal
+
+A stem that keeps the vocal's reverb shows it after each phrase. Measure the level a short time after the phrase ends
+against the phrase, and the slope of the fall over the next half second or so. Use only phrases followed by a pause
+long enough to hold the tail, and read the result as an estimate when few phrases qualify, since an instrument or the
+next phrase can fill the tail.
+
+## A reference vocal as a mixing target
+
+Measures of a reference vocal guide the mix of another voice only as far as the two are alike. These points come from
+a lead sung an octave below the reference, mixed in REAPER 7.86.
+
+- **Register, formants and harmonics.** In another register the fundamental and the lower harmonics fall in other
+  octave bands, while the formants follow the vowel and the singer's vocal tract more than the pitch. So the
+  reference's octave profile and its low cut don't carry over as they are. Set the low cut from the lowest note this
+  singer sings (see the plosives section below). Read each band against where this voice's harmonics and formants sit,
+  and against what the arrangement puts in that band, since the reference's EQ also answered its own arrangement. A
+  presence gap that only a very large boost would close is a choice for listening, because the boost would change the
+  voice's character.
+- **Where the phrase ends.** Measure a tail from where the voice really stops, not from the end of the line in the
+  guide. Take the last frame within a fixed distance of the phrase's loud frames, and keep that distance above the
+  noise floor of the recording between words, or the search finds the noise.
+- **Level with the reverb return.** When the voice is matched to the accompaniment by loudness, measure the voice
+  together with its reverb return. The send adds loudness, so after changing it, measure again and correct the voice's
+  fader.
+- **A modulated reverb.** Its tail changes from one render to the next (see the ValhallaVintageVerb note in the plugins
+  skill), so take the tolerance on the tail level from the spread between repeated renders.
+- **Dynamics with the reverb in.** A crest factor or another dynamics figure measured on the voice with its reverb
+  mixes the compressor with the reverb filling the gaps between words and with the EQ changing the peaks. A difference
+  from the dry voice can't be credited to the compressor alone. To judge the compressor, measure a render of the voice
+  without the send. The dry take's own figure depends on the noise between words too.
 
 ## Tuning without changing the performance
 
@@ -98,6 +160,21 @@ one.
   between two semitones would have gone to the wrong one by that rule. The line settled on the other one right after,
   and other takes sang it there. Check where the line settles, which pitch classes the accompaniment holds at that moment, and
   how other takes sing the passage. When they disagree, leave the note alone.
+- **Correctors set to the nearest chromatic semitone.** Set that way, a corrector moves a note sung more than
+  50 cents from its target toward the neighboring semitone, so it can't bring that note back. A target taken from the
+  guide's melody can. Find such notes first and decide them by ear, or give them their target by hand. Limiting the
+  corrector to a scale or key doesn't solve it either. It still sends each note to the nearest note of that scale,
+  which need not be the note of the melody. Only target notes taken from the melody set it.
+
+## Joining two takes
+
+- **Cut where nothing is sung.** Look for a pause or an unvoiced consonant near the word boundary, using the take's
+  level and periodicity, and cross-fade there.
+- **Only when the cut has to fall on voiced sound.** In connected words the quietest point can still be voiced. Then
+  move the cut to where both takes have nearly the same pitch, shift the incoming take by at most a period so its
+  waveform correlates best with the outgoing one around the cut, and cross-fade over a few periods (30 ms worked on a
+  low voice). Check the pitch of both takes at the cut afterwards.
+- **Match the level** of the incoming phrase to the same phrase in the outgoing take before joining.
 
 ## Plosives and handling noise
 

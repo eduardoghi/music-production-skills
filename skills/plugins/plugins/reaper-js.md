@@ -12,6 +12,12 @@
 - Source. Each slider is declared as `sliderN:default<min,max,step>Name`. Read that line before computing a value.
   Observed. On `utility/volume` the normalized value the host sets mapped onto that range linearly (below).
 
+## An effect of your own
+
+Observed. A JSFX file written into a subfolder of `Effects` loaded through `fx.add` as `JS:<subfolder>/<file>.jsfx`,
+and its sliders were set by searching on the displayed text. A project that uses it opens with the effect missing on
+a machine without that file, so keep a copy of the file with the project.
+
 ## utility/volume
 
 Source. The file describes itself as "Volume Adjustment (deprecated legacy version, not sample accurate)".

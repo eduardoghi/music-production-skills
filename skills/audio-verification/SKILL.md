@@ -29,6 +29,8 @@ Read only the file that matches the problem. Each one is self-contained.
   plosives.** See [references/vocal-takes.md](references/vocal-takes.md).
 - **A processor's effect has to be judged, or a part is covered by others in a mix.** See
   [references/mix-processing.md](references/mix-processing.md).
+- **A reference part may carry a modulation effect (chorus, vibrato, tape wobble), or a rebuild sounds less smooth
+  than it.** See [references/modulation-and-smoothness.md](references/modulation-and-smoothness.md).
 
 ## Commands
 
@@ -118,6 +120,12 @@ layer. It keeps each file's level. End the cut before the next section starts, b
 band leaves that entry in the file. Measure the same range as well, since a window that runs into the next section
 counts its level.
 
+When two different instruments or sample sets must line up in time (a double played by two libraries, or a candidate
+placed against a context), measure each one's delay from the note-on on lone notes. Correlating the attack envelopes
+of a dense part across two libraries is unreliable, because their attacks have different shapes, and it was off by
+tens of milliseconds, in either direction and differently per band. Between two renders of the same instrument it
+does work.
+
 Change one thing per render.
 
 Close a round once the listener approves a version musically. Don't go on generating alternatives to improve a
@@ -149,6 +157,24 @@ Packages for blind listening that worked, round after round:
 - a common gain of about −6 dB, so sums with bass and drums don't clip, and a mono folder at the same gain;
 - checks outside the focus bars (neighbouring bars, the climax), FLAC 24-bit for excerpts and MP3 320 for the full song;
 - for masters, one set at real loudness and one leveled.
+
+Matching the loudness of a whole context file doesn't level the part being compared. Normalizing each file as a whole
+leaves the part at the level it came out of its render, so a level gap between versions can pass for a difference in
+sound. Calibrate only the part against the reference's part in the same excerpt (the gain its isolated file gets),
+keep the accompaniment at one fixed gain for every version, and give each excerpt a single common gain. Record in the
+package notes how far each part was from the reference's level.
+
+Before building comparisons in context, check that the accompaniment carries none of the reference. A project that
+keeps reference vocals, guides or original stems as tracks to listen to can still send them to the master, so its
+render isn't an instrumental even when the rebuilt parts are.
+- List the tracks that really play in the render, following folders, mutes, solos and sends, not only the tracks
+  that were added for the rebuild.
+- Measure the render against the reference stems in the same excerpt, for example the correlation with each stem and
+  the level of the render's projection onto it. A null test of the old render minus the corrected one should leave
+  the reference parts that were removed.
+- Separated or platform stems can share some content with the instruments, so judge a weak correlation against the
+  same measure on a render known to be free of the reference.
+- Do this before mixing any candidate into the accompaniment, and again whenever the accompaniment is rendered anew.
 
 To confirm automation or routing in a mix with modulated effects, also render a copy with the modulated sends muted.
 What's left plays the same every time and should match the offline sum of the same parts with the same curves within

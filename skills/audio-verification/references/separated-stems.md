@@ -163,3 +163,32 @@ same checks on the local separations, and keep the two sets apart in every file 
     the voice.
   - Before removing it, look for more evidence in the vocal stem's spectrogram at that moment, in the harmony around
     it, and in whether other separators keep it in the instrument's stem.
+- **Dips after drum hits.** A mask-based separator gives part of the frames around a hit to the drums, so other stems
+  dip after each kick or snare. On guitar stems the dip was several times deeper than in the mix itself. Measure a
+  pumping effect in the original mix, after hits isolated from other kicks and snares, before rebuilding it as
+  compression.
+- **A platform stem can carry its own noise.** A drum stem from the generator held a steady wash in the high mids that
+  followed no instrument, and no separation of the mix showed it. Measures of sustain or ambience against that stem
+  read the wash as room. Before chasing such a difference with processing, compare the same measures on both mixes
+  separated by the same separator. The same separator doesn't make its artifacts equal on different material, so treat
+  that comparison as evidence and check the difference in the mix where it can be heard.
+- **Choose the separation by the question.** For one song's vocals, the separators differed in what they kept.
+  - A vocals-only model removed the reverb and the breaths, so it suited pitch and articulation and not reverb or
+    breaths.
+  - The platform's vocal stem kept the reverb.
+  - A karaoke model narrowed the backing vocals compared with the platform's stem.
+  - A general separator let bass and kick into its vocal stem.
+  Check what each kept on the material at hand before using it. Where they disagree on the width of a part, take the
+  width from the mix or decide by ear.
+- **Agreement between separators doesn't validate a level change.** Where a voice overlaps an instrument, separators
+  tend to fail the same way, taking part of the instrument while the voice sings and giving it back after, so several
+  of them can show the same dip that the mix doesn't have. The platform's own stems are a separation too. Test the
+  same separator on material without the voice, where one exists, keeping in mind that its artifacts there need not
+  match those on the mix, and look for the change in the mix itself (in bands where the voice is weak, or with the
+  voice of a separator specialized in vocals subtracted). Treat a change that coincides with vocal entries and lasts
+  about a phrase as unconfirmed until the mix supports it.
+- **A separator can lose a part in dense passages.** One separator's guitar fell far below the others' in the loudest
+  choruses. Check each separator's agreement per passage, and use one that drops out like this only to break ties.
+- **Instrument notes in a backing-vocal stem.** A backing-vocal stem can carry sustained instrument notes, such as a
+  pad's top notes. Before transcribing a harmony from such a stem, compare its envelope at that pitch with the
+  instrument stems, and check that a separation trained only on vocals has the note too.

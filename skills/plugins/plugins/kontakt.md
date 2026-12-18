@@ -94,6 +94,14 @@ Observed in REAPER 7.86, with Evolution Indie Rock loaded:
     window's root fails on it, so compare their process instead.
   - `mps.windows.dialogs()` also lists the plugin's own floating window (class `#32770`), so pick the file dialog by
     its title (`Load`).
+- **UI Automation, on 8.14.1.** The whole Qt interface is in the UI Automation tree (the `Kontakt File Menu`
+  button, the Play View and Library buttons, the browser's tabs and its search field). The search field took text
+  through the Value pattern. The menu didn't open by Invoke, by the LegacyIAccessible default action, or by a posted key
+  after giving the button focus.
+- **The Load row, by real clicks.** After the real click on the arrow, a real click on `Load...` closed the menu without
+  opening the dialog, until the pointer was moved onto the row and left there a moment first (a few moves 0.3 s apart).
+  The row sits at a different height in Classic View and in the default view, so capture the open menu first. Loading
+  into one empty instance per instrument worked every time.
 - A REAPER process that quit right after rendering with Kontakt loaded, even with no instrument in it, ended with
   code 0xC000000D, although the files were complete. Waiting 3 s before quitting avoided it, which `mps render` does.
   Other instruments and effects tested didn't cause it (`docs/render-standard.md`).

@@ -3,6 +3,11 @@
 Observed with the `VST: ReaEQ (Cockos)` that ships with REAPER 7.86 x64 (`reaeq.dll`, whose render records show no
 version of its own).
 
+## Setting a gain through the host parameter
+
+The normalized value of a band's gain isn't linear in dB, with 0.5 at 0 dB. To reach a given gain, search the value
+(bisection on `fx.set_param`) and read the text the plugin returns after each set, rather than computing it.
+
 ## Band types are in the state
 
 The type of a band (shelf, band, low pass and so on) isn't a host parameter. The frequency, gain and width are, and
@@ -28,6 +33,11 @@ The layout, read from states of this version:
 - A ReaEQ added with `fx.add` has five bands. They are a low shelf at 100 Hz, bands at 300 Hz and 1 kHz, a high shelf
   at 5 kHz and a high pass at 100 Hz that is switched off, and the parameter names say so (`Freq-Band 2`,
   `Freq-High Pass 5`).
+
+A peaking band written this way (type 8, the gain as a linear factor, the width in octaves converted from Q by the RBJ
+formula with the digital correction, `BW = 2/ln2 * asinh(1/(2Q)) * sin(w0)/w0`) reproduced an RBJ peaking biquad
+computed outside REAPER to numerical precision, on noise rendered at 48 kHz. Check the match at another sample rate
+before relying on it there.
 
 ## Type codes
 

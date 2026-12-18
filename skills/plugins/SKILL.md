@@ -18,23 +18,33 @@ Read only the file of the plugin in use:
 | Fruity Blood Overdrive (FL Studio) | `plugins/fruity-blood-overdrive.md` | Louder than it looks, lower Post gain to compensate |
 | Fruity Reeverb 2 (FL Studio) | `plugins/fruity-reeverb-2.md` | Match room size and decay |
 | Ample Guitar SC | `plugins/ample-guitar-sc.md` | Keyswitches are notes in the same piano roll |
+| Ample Guitar LP | `plugins/ample-guitar-lp.md` | Pitch bend ignores the MIDI channel, so bending one string of a chord takes a separate instance, and MIDI Guitar Mode is a global preference file |
 | Omnisphere 3 | `plugins/omnisphere.md` | Patches change the octave, and a factory patch can be written into the state without the interface |
 | ValhallaVintageVerb | `plugins/valhalla-vintageverb.md` | Starts at 100% mix, and its saved state restores exactly |
 | EZdrummer 3 | `plugins/ezdrummer-3.md` | Kits and pieces can be set in its state text, each piece code fits one position, and the shaken percussion plays late |
+| Addictive Drums 2 | `plugins/addictive-drums-2.md` | Its state is key and value text, piece numbers are pack, type and index (list them from the KIT page), and in the tested setup CC4 didn't change the hi-hat's length while a pedal note closed it |
+| Abbey Road 60s and 70s Drummer | `plugins/abbey-road-drummer.md` | The default mixer presets process the sound, so compare kits from their INIT snapshot |
 | EZbass | `plugins/ezbass.md` | sounds an octave under the note written, keyswitch map, slides at a fixed speed, overlaps play legato, pitch bend of ±2 semitones, the model switches through its state, FL can load an old VST2 build |
 | Evolution (Orange Tree) | `plugins/evolution.md` | Behaviors differ by library. On Indie Rock, overlapping notes a tone apart on one MIDI channel become legato. Strawberry 1.3.5 with strings per channel muted notes their string can't reach, and its same-string overlaps weren't clearly legato |
 | Kontakt 8 | `plugins/kontakt.md` | Its state bytes change on every read, so compare states by render, and its menu rows move once an instrument is loaded |
 | EXHALE (Output) | `plugins/exhale.md` | Presets load as snapshots through Kontakt's Load dialog, and only its Notes presets sustain a pitch |
 | Guitar Rig 7 | `plugins/guitar-rig-7.md` | Exposes its components only after a preset loads, which takes a real double click |
-| Helix Stadium Native | `plugins/helix-stadium.md` | Its state stores the preset as CBOR with little-endian floats, and new values written the standard way play silent |
-| Archetype Cory Wong X | `plugins/archetype-cory-wong-x.md` | Its default amp and cabinet scoop the mids while the centroid looks right |
+| Helix Stadium Native | `plugins/helix-stadium.md` | Its state stores the preset as CBOR with little-endian floats, and new values written the standard way play silent. The cabinet and the microphone can be changed in the state, the microphone as an index into a list |
+| Archetype Cory Wong X | `plugins/archetype-cory-wong-x.md` | Its default amp and cabinet scoop the mids while the centroid looks right, and its Clean amp with the linked cabinet was very dark |
+| TAL-Chorus-LX | `plugins/tal-chorus-lx.md` | Its mix shows on a 0 to 10 scale, and with both choruses on the two sides modulate in opposite directions |
 | Archetype Tim Henson X | `plugins/archetype-tim-henson-x.md` | Its state is XML behind a 16-byte header, and only same-length edits were tested |
 | PRISM (Aurally Sound) | `plugins/prism.md` | Every window shows one shared ARA document, so pick the track first, and UI Automation reaches its selectors and Save MIDI without the mouse |
 | ReaSynth (REAPER) | `plugins/reasynth.md` | Every control reaches the host, and some units aren't what the text suggests |
 | ReaEQ (REAPER) | `plugins/reaeq.md` | The band type lives only in the state, whose layout and type codes are measured |
+| ReaComp (REAPER) | `plugins/reacomp.md` | Its parameter texts carry no units, and two entries are named `Wet` |
 | JS effects (REAPER) | `plugins/reaper-js.md` | `utility/volume` starts at +6 dB and clips at 0 dBFS, and its range is ±150 dB |
-| Melodyne 5 Studio | `plugins/melodyne.md` | The standalone's menus take `WM_COMMAND`, and its MIDI export puts the tempo map in a second file |
-| SpectraLayers (Steinberg) | `plugins/spectralayers.md` | Unmix Components gave three layers whose sum is the stem, though the manual describes two |
+| Melodyne 5 Studio | `plugins/melodyne.md` | The standalone's menus take `WM_COMMAND`, its MIDI export puts the tempo map in a second file, and on 5.4.2 with ARA the host's `Pitch` didn't change the render and the window took only real mouse input |
+| SpectraLayers (Steinberg) | `plugins/spectralayers.md` | Unmix Components gave three layers whose sum is the stem, though the manual describes two, and version 13.0.30 runs its modules and export through UI Automation, where the export dialog may target the source file |
+| Auto-Tune Pro (Antares) | `plugins/auto-tune-pro.md` | Version 11.0.0 with ARA in REAPER rendered uncorrected on the left channel only, and without ARA every host parameter acted as named |
+| iZotope RX 12 | `plugins/izotope-rx.md` | On 12.1.1 the modules took host parameter changes only with their window open, and the editor's menu runs modules by `WM_COMMAND` with ids that change with its state |
+| VocAlign 7 Pro (Synchro Arts) | `plugins/vocalign.md` | On 7.0.4 roles and capture are reached only through its window, which UI Automation drives with the help of REAPER's select-all-items action, and Pitch 0 % made the dub follow the guide's pitch |
+| RePitch 2 Standard (Synchro Arts) | `plugins/repitch.md` | Version 2.0.109 renders silence until activated, resynthesizes even with no edits, and its macros act only on selected notes after a confirmation |
+| Revoice Pro 5 (Synchro Arts) | `plugins/revoice-pro.md` | On 5.1.32 the Link captures by a posted click, the menus take `WM_COMMAND`, and two processes on one output track export as a sum |
 | FabFilter Pro-L 2 | `plugins/pro-l-2.md` | Output Level lowers the whole signal as well as capping it, and a −1 dBTP master overshot as MP3 |
 | FabFilter Pro-Q 4 | `plugins/pro-q-4.md` | A 12 dB/oct Low Cut at Q 0.71 is −6 dB at its frequency and still cuts three octaves above |
 

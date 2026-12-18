@@ -1,6 +1,8 @@
 # Ample Guitar SC
 
 Sampled electric guitar. Everything here is from version 4.0.1, whose manuals are in `Documents\Ample Sound\Manuals`.
+Pitch bend per string, MIDI Guitar Mode, legato slides and switching sample sets were tested on Ample Guitar LP 4.1.0
+(`ample-guitar-lp.md`), not here.
 
 ## Watch out
 
