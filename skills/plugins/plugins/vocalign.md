@@ -43,3 +43,14 @@ Aligns the timing (and optionally the pitch) of a dub to a guide. Observed on ve
   mouse messages and UI Automation focus didn't select it.
 - With the guide track muted, `mps render` of the project gave the aligned dub. Measure the result as described in
   `references/vocal-takes.md` of the audio-verification skill (Placing the take), since the output is time-stretched.
+
+## When the dub sings something else
+
+Observed in one session on 7.0.4 with Pitch 15 % and Time 0 ms, on a dub that sang one line with its own rhythm and
+melody against the guide. These are results from that recording, not limits of the plugin.
+- The median offset against the guide fell from 68 to 19 ms over the part, while in that line the output was
+  shifted by up to 810 ms against the unprocessed dub, compressed up to about four times in places, and held one
+  waveform cycle repeated exactly for up to about 1 s.
+- The pitch also changed there although Pitch was at its loosest. Elsewhere it moved by about 10 cents.
+- Leave lines that don't follow the guide out of the alignment, or check each one against the unprocessed dub
+  (`references/vocal-takes.md` in the `audio-verification` skill, Artifacts of alignment and tuning tools).

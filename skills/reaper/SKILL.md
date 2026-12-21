@@ -57,6 +57,10 @@ Every call prints JSON and exits with a code that says what happened.
 - Each changing command is one undo step, and its answer says whether the project changed.
 - With several REAPER instances open, pass `--instance`. `mps reaper instances` lists them with their heartbeat. A
   script that calls `mps.reaper.call` directly is pinned to one with the environment variable `MPS_REAPER_INSTANCE`.
+- Run one client at a time on an instance. A client that builds projects in tabs assumes the tab it opened stays in
+  front, and two clients on one instance made each other's calls fail with `not_found` on tracks the other had just
+  added. Before starting a client, check that no earlier one is still running on that instance (its process, or its
+  log), including one whose launching command was reported as failed or timed out.
 - Use `--args-file` for large arguments such as plugin states, which reach 2 MB.
 
 ## Commands
@@ -228,6 +232,16 @@ and only rendered.
 - Start from a copy of a saved project and change only the lines meant to change. Diff the result against its source
   and record the lines that changed. In that checkpoint they were the render path and three mute lines, besides the
   tracks added.
+- Write numbers as plain decimals. A value computed with numpy and formatted with `repr` went into a fader line as
+  `VOLPAN np.float64(1.807...) 0 -1 -1 1`. REAPER 7.86 read that volume as 0, so the track rendered silent, and when
+  it saved the project it wrote `VOLPAN 0`. Convert to `float` before formatting, and read the edited lines back. A
+  render that `mps render` rejects as silent can be a sign of this, among other causes (a muted track, a missing
+  file, a wrong range).
+- A copy keeps its source's render format, which sits in the `<RENDER_CFG` block as base64. On 7.86,
+  `ZXZhdxgAAQ==` was WAV at 24 bits and `ZXZhdyAAAQ==` WAV at 32-bit float, which are examples from that version,
+  not a format to write by hand. A project copied from a model saved at 24 bits rendered PCM_24, and `mps render`
+  failed its check, which expects float. Set the format with `render.configure` before saving the model, and check
+  the format of the rendered file (the manifest of `mps render` reports it).
 - Keep every existing GUID. Objects added or copied need new ones, at least the track's `<TRACK {...}` line and its
   `TRACKID`, and each item's `IGUID` and `GUID`. A copy that keeps its source's GUIDs leaves two objects with one
   identity, which commands that name tracks and items by GUID can't tell apart.

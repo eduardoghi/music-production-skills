@@ -6,6 +6,16 @@ pitch and notes, tuned without changing the performance, or cleaned of plosives.
 These come from one take sung along with a generated guide, an octave below it and with no processing, as examples
 of what to check.
 
+## The manual assembly as the baseline
+
+- Keep a version of the take placed by hand, each phrase moved whole, with no time stretching and no tuning. Every
+  later version is compared with it, and a processed version replaces it only when it sounds better, not because an
+  alignment or tuning figure improved.
+- When the singer's phrasing differs from the guide, keep the singer's rhythm, melody, dynamics and articulation unless
+  there is a musical reason to change them. The guide is a reference for placing the take, not a target to copy.
+- Prefer local corrections that can be undone, on the notes or phrases that need them, to a tool run over the whole
+  part.
+
 ## Placing the take
 
 - **Put the guide on the project's timeline first.** A guide's own accompaniment can run against the project's
@@ -125,6 +135,39 @@ a lead sung an octave below the reference, mixed in REAPER 7.86.
   from the dry voice can't be credited to the compressor alone. To judge the compressor, measure a render of the voice
   without the send. The dry take's own figure depends on the noise between words too.
 
+## Comparing ambience variants at equal loudness
+
+Observed while comparing reverb and delay returns on one lead voice in REAPER 7.86, each variant with the same chain
+before the fader and its returns on post-fader sends.
+- **The direct voice moves.** Matching the total loudness of the voice and its returns lowers the voice's fader by a
+  different amount in each variant. Record that offset with each variant, since a variant with a louder return also
+  has a quieter direct voice. That offset isn't the loudness of the returns on their own, because the direct sound and
+  the returns overlap and add as signals, not as separate loudness figures.
+- **The returns against the direct voice.** Where the path before the fader is deterministic, subtract the variant
+  without returns, scaled by the fader offset, from each variant, and measure what is left against the scaled direct
+  voice. Confirm first with a null test that two renders of the dry path are identical. A modulated reverb stays in
+  the residual, which is what is measured. The subtraction holds only when the two renders line up to the sample
+  (same start, latency compensated the same way), the direct path is the same in both, and nothing nonlinear is shared
+  after the sum (a bus or master compressor, a limiter or a saturator), since that would mix the returns into the
+  direct part.
+- **A delay's time.** Correlate that residual with the direct voice at several lags. For a simple delay with a single
+  tap, the lag of the peak confirms the time that was set. Several taps, feedback or a periodic source (a sustained
+  note, a repeated rhythm) can give several peaks or an ambiguous one.
+- **Left and right.** The correlation between the channels shows how much a return decorrelates the sides. It
+  depends on the window it is measured over and on what is playing in it (phrases, pauses, tails), so compare variants
+  over the same windows. It isn't a measure of the width a listener hears, so read it as a sign of the difference
+  between variants.
+- **Level variants of one mix.** To compare a part at several levels with its ambience, multiply one render of the
+  part together with its returns by each gain offline and add it to the fixed accompaniment. Every level then keeps
+  the same balance between the direct sound and the returns, and they all share one render of a modulated reverb.
+  - This stands in for moving the fader only when every path that should follow the gain does follow it in
+    proportion (post-fader sends, no pre-fader send left out) and nothing whose behavior depends on level comes after
+    the point of adjustment, on the part's track, on the returns or on the master (a compressor, a limiter, a
+    saturator, a gate or a level-keyed effect).
+  - Write the same gain into the editable project's fader as a plain number (see Editing a saved project as text in
+    the `reaper` skill), then confirm by render that the project matches the offline version. With a modulated
+    reverb, judge that match against the spread between repeated renders of the project, not against a null.
+
 ## Tuning without changing the performance
 
 - **How.** Shift whole notes, not frames. Praat's PSOLA through parselmouth (`To Manipulation`, multiply the pitch
@@ -137,6 +180,15 @@ a lead sung an octave below the reference, mixed in REAPER 7.86.
   those notes, up to −1.6 dB between 800 Hz and 6 kHz, which is worth reporting.
 - **Check the two versions.** Run them through the same chain and compare them outside the corrected notes. With the
   same compressor and de-esser, the two differed by −86 to −90 dBFS there.
+- **Compose processed regions safely.** When a take is corrected region by region (one phrase or recorded clip at a
+  time) and the regions overlap, writing each result straight into the output lets a later region overwrite what an
+  earlier one already corrected. In one assembly that switched abruptly from corrected to uncorrected audio inside a
+  note and left a large step in the waveform. Process each region into its own buffer and check the result for sample
+  steps against the input.
+  - Where two processed versions cover the same stretch of the same recording, join them with a crossfade over the
+    overlap.
+  - Where two different phrases overlap in the music (the end of one clip under the start of the next), both have to
+    stay. Add their buffers rather than crossfading between them, so neither phrase loses its end or its start.
 
 ## Which notes to touch (an experimental method)
 
@@ -165,6 +217,40 @@ one.
   guide's melody can. Find such notes first and decide them by ear, or give them their target by hand. Limiting the
   corrector to a scale or key doesn't solve it either. It still sends each note to the nearest note of that scale,
   which need not be the note of the melody. Only target notes taken from the melody set it.
+- **The guide's notes may not be the singer's.** A difference of more than half a semitone from the guide isn't by
+  itself a tuning error, and the nearest semitone isn't by itself the target. Decide from the harmony, the line the
+  singer means and the singer's own transitions. When notes are found from the guide's timing, also check that the
+  singer holds one pitch inside the guide's note window. In one take sung with its own phrasing, the pitch inside more
+  than half of the windows that were corrected moved by more than 50 cents (interquartile range), because the window
+  covered a transition or a glide, and one constant shift was applied over it.
+
+## Artifacts of alignment and tuning tools
+
+Better alignment or tuning figures don't show that a processed version is clean. Compare it with the manual assembly
+for these.
+- **Frozen cycles.** A time stretch can hold a sound by repeating one waveform cycle. A sustained sung note is
+  periodic too, so periodicity alone isn't the sign. In short windows (50 ms worked), find the period by
+  autocorrelation and take the RMS of the window minus itself shifted by one period, in dB relative to the window's
+  RMS. Do it on the processed version and on the source at the same place. In one take, a sustained note in the
+  source measured −12.6 dB, and no window of the source went below about −31 dB. The processed version had stretches
+  up to about 1 s where the difference was exactly zero, which the calculation shows as −240 dB, the floor set by the
+  small constant added before the logarithm. Look for repetitions far more exact than anything in the source.
+- **Steps in the waveform.** A detector of sample steps measured against the local level of the derivative found
+  discontinuities, while one built on short bursts of energy above 3 kHz also flagged every consonant. Compare the
+  steps in the processed version with those in the source, since a recording can carry its own. A step is technical
+  evidence of a discontinuity, not proof of an audible click, which depends on its size, the level around it and the
+  mix, so confirm by listening where it matters.
+- **New content above the source's band.** A lossy source often has almost nothing above its encoder's low-pass, and
+  where that cut sits depends on the codec, the encoder and its settings, so measure it on the source. In one AAC
+  recording, the power spectral density averaged over the file (Welch, 8,192 points, dB relative to full scale squared
+  per hertz) was near −170 dB from 19 kHz up, against about −85 dB at 8 kHz. Energy appearing there in a processed
+  version points to where to look for a discontinuity. In 2 ms frames after a high-pass at 19.5 kHz (mean square in
+  dBFS), one step in a processed version reached −52 dBFS, 64 dB above the same frame of its input. This is a
+  pointer, not proof of a click, because resynthesis, saturation and other processing can also add content up there.
+  Confirm with the waveform step at that instant.
+- **Time maps.** A DTW between the manual assembly and the processed version shows where a tool shifted, compressed or
+  held time. Where the tool deformed the most, the map is least reliable, so check the largest shifts with a measure
+  that doesn't use it, such as the syllable onsets.
 
 ## Joining two takes
 

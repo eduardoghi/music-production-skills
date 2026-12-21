@@ -38,7 +38,12 @@ These are the exact names in the API, and some differ from the panel. `BassFreq`
 | `Bypass` | Off |
 
 In REAPER 7.86, `ReverbMode` and `ColorMode` took options such as `Plate` and `now` by stepping the normalized value
-through `fx.set_param` and reading the text back.
+through `fx.set_param` and reading the text back. On 4.0.5, stepping `ReverbMode` from 0 upward in steps of 0.01 showed
+the modes in the order Concert Hall, Plate, Room, Chamber, Random Space, Chorus Space, Ambience, Bright Hall,
+Sanctuary, Dirty Hall, Dirty Plate, Smooth Plate, Smooth Room, Smooth Random, Nonlin, Chaotic Chamber, Chaotic Hall,
+Chaotic Neutral, Cathedral, Palace, Chamber1979 and Hall1984, with Concert Hall again at the top of the range. Plate
+first showed at 0.09 and Room at 0.13. Read the text back after each set rather than reusing these values on another
+version.
 
 The plugin reports 162 entries, and the 144 after these are `MIDI CC #` slots that `fl_plugin_params` hides. These
 were read through the bridge, but `fl_plugin_set` wasn't tried on them yet, so confirm the first change in the `text`

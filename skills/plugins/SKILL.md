@@ -37,6 +37,7 @@ Read only the file of the plugin in use:
 | ReaSynth (REAPER) | `plugins/reasynth.md` | Every control reaches the host, and some units aren't what the text suggests |
 | ReaEQ (REAPER) | `plugins/reaeq.md` | The band type lives only in the state, whose layout and type codes are measured |
 | ReaComp (REAPER) | `plugins/reacomp.md` | Its parameter texts carry no units, and two entries are named `Wet` |
+| ReaDelay (REAPER) | `plugins/readelay.md` | Its taps start with a musical length of 2.00 and `Dry` at 0 dB, and its parameter texts carry no units |
 | JS effects (REAPER) | `plugins/reaper-js.md` | `utility/volume` starts at +6 dB and clips at 0 dBFS, and its range is ±150 dB |
 | Melodyne 5 Studio | `plugins/melodyne.md` | The standalone's menus take `WM_COMMAND`, its MIDI export puts the tempo map in a second file, and on 5.4.2 with ARA the host's `Pitch` didn't change the render and the window took only real mouse input |
 | SpectraLayers (Steinberg) | `plugins/spectralayers.md` | Unmix Components gave three layers whose sum is the stem, though the manual describes two, and version 13.0.30 runs its modules and export through UI Automation, where the export dialog may target the source file |
@@ -46,6 +47,9 @@ Read only the file of the plugin in use:
 | RePitch 2 Standard (Synchro Arts) | `plugins/repitch.md` | Version 2.0.109 renders silence until activated, resynthesizes even with no edits, and its macros act only on selected notes after a confirmation |
 | Revoice Pro 5 (Synchro Arts) | `plugins/revoice-pro.md` | On 5.1.32 the Link captures by a posted click, the menus take `WM_COMMAND`, and two processes on one output track export as a sum |
 | FabFilter Pro-L 2 | `plugins/pro-l-2.md` | Output Level lowers the whole signal as well as capping it, and a −1 dBTP master overshot as MP3 |
+| FabFilter Saturn 2 | `plugins/saturn-2.md` | Band 1 is the lowest band and its crossover is its upper edge, and a new instance starts with Warm Tape at 20 % and −1 dB output |
+| FabFilter Pro-MB | `plugins/pro-mb.md` | Bands start unused, the sign of Range sets the direction, and lookahead starts on, which the manual gives as 20 ms of latency |
+| FabFilter Pro-C 3 | `plugins/pro-c-3.md` | Auto Gain starts on and Dry Gain at −INF, so match levels and raise the dry signal on purpose |
 | FabFilter Pro-Q 4 | `plugins/pro-q-4.md` | A 12 dB/oct Low Cut at Q 0.71 is −6 dB at its frequency and still cuts three octaves above |
 
 Each file says where its facts come from. "Manual" means the maker's documentation, in our own words. "Observed"

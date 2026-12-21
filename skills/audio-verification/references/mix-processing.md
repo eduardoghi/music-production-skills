@@ -33,6 +33,20 @@ left out.
 - A diffuse, darkened wet signal mixed low may not show in a measure built on the high band. Delays cut at 3.5 kHz
   and 11 LU under the dry part left that envelope autocorrelation unchanged, so the measure couldn't confirm or rule
   them out.
+- **A cut frees level.** Taking energy out of a part's low band and matching the loudness again raises the part's
+  fader, and every other band rises with it. Record the fader change with each version, and read the band levels
+  after the match, since that rise is part of what the cut does. When the cut sits before a compressor, it can also
+  reduce the compressor's gain reduction, which moves the other bands too. Whether and how much depends on the
+  compressor's detector, its side chain and settings, the source and the cut, so it isn't a general behavior. Measure
+  it each time.
+- **Spectra and subtraction as complementary checks between versions that shift phase.** Subtracting two versions
+  sample by sample measures phase differences as well as level differences. A crossover in minimum phase, a multiband
+  split or an amp model blended in parallel can leave a residual nearly as loud as the part while its magnitude
+  spectrum barely moves. Compare the magnitude of such versions by their band levels at matched loudness, and keep
+  subtraction for chains that are identical before the point under test, confirmed by a null test. A magnitude
+  spectrum leaves out the timing and phase information that subtraction carries (transient shape, smearing,
+  pre-ringing), so check those separately when they matter. Neither measure decides on its own whether a version
+  sounds better.
 
 ## Finding what covers a part
 

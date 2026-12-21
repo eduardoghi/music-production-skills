@@ -15,6 +15,13 @@ Observed in REAPER 7.86, VST3, set through `fx.set_param` by the text each param
   A band starts with `Dynamics Enabled` shown and `Dynamic Range` at 0.00 dB. Bands used as static EQ were left that
   way, and whether the dynamics act at that range wasn't measured.
 - The instance reports 610 parameters, so look them up by name.
+- On 4.1.3.14, a band's `Dynamic Range` runs from −30 to +30 dB, linear in the normalized value with 0.5 at 0 dB.
+  `Threshold` starts at −90 dB at 0, reads −30 dB at 0.5 and shows `Auto` at the top of the range (from about 0.999).
+  `Attack` and `Release` read as percentages. A search on the displayed number has to skip the `Auto` end.
+- A dynamic band's cut changes over time, so measure it frame by frame on the band (the level against the same render
+  without the band) rather than from the long-term spectrum alone. That band energy estimates the effect of the
+  dynamic EQ on the signal. It isn't necessarily the gain reduction the plugin applies, which depends on the band's
+  shape, its detector and the frames chosen.
 
 ## Cut filters aren't Butterworth at the default Q
 
